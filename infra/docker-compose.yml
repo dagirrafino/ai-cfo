@@ -1,0 +1,52 @@
+# Local-only orchestration for the two Python services.
+# Postgres + auth + studio are managed by the Supabase CLI (`supabase start`)
+# and exposed on the host. These containers attach to the host network for
+# simplicity in dev.
+
+services:
+  ledger:
+    build:
+      context: ../services/ledger
+      dockerfile: Dockerfile
+    image: ai-cfo/ledger:dev
+    container_name: ai-cfo-ledger
+    environment:
+      ENVIRONMENT: development
+      LOG_LEVEL: debug
+      PORT: 8001
+      DATABASE_URL: postgresql://postgres:postgres@host.docker.internal:54322/postgres
+      INTERNAL_API_KEY: dev-internal-key
+    ports:
+      - "8001:8001"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ai:
+    build:
+      context: ../services/ai
+      dockerfile: Dockerfile
+    image: ai-cfo/ai:dev
+    container_name: ai-cfo-ai
+    environment:
+      ENVIRONMENT: development
+      LOG_LEVEL: debug
+      PORT: 8002
+      LEDGER_SERVICE_URL: http://ledger:8001
+      INTERNAL_API_KEY: dev-internal-key
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on:
+      ledger:
+        condition: service_healthy
+    ports:
+      - "8002:8002"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8002/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5

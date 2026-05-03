@@ -1,0 +1,53 @@
+name: Deploy Python Services (Fly.io)
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Which service to deploy
+        required: true
+        default: ledger
+        type: choice
+        options:
+          - ledger
+          - ai
+          - both
+  push:
+    branches: [main]
+    paths:
+      - 'services/ledger/**'
+      - 'services/ai/**'
+      - '.github/workflows/deploy-services.yml'
+
+jobs:
+  deploy-ledger:
+    name: Deploy ledger
+    if: |
+      github.event_name == 'push' && contains(github.event.head_commit.modified, 'services/ledger') ||
+      (github.event_name == 'workflow_dispatch' && (github.event.inputs.service == 'ledger' || github.event.inputs.service == 'both'))
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ledger
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+  deploy-ai:
+    name: Deploy AI
+    if: |
+      github.event_name == 'push' && contains(github.event.head_commit.modified, 'services/ai') ||
+      (github.event_name == 'workflow_dispatch' && (github.event.inputs.service == 'ai' || github.event.inputs.service == 'both'))
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
