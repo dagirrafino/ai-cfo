@@ -44,7 +44,11 @@ function readServer() {
   if (typeof window !== 'undefined') {
     throw new Error('serverEnv may only be used on the server');
   }
-  return serverEnvSchema.parse(process.env);
+  // Empty strings in .env.local are treated as unset for optional validators
+  const env = Object.fromEntries(
+    Object.entries(process.env).map(([k, v]) => [k, v === '' ? undefined : v])
+  );
+  return serverEnvSchema.parse(env);
 }
 
 export const clientEnv = readClient();
