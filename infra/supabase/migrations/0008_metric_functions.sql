@@ -101,7 +101,7 @@ security definer
 set search_path = public
 as $$
   select case
-    when public.get_net_burn(p_workspace_id, 30) <= 0 then null  -- cash-flow positive
+    when public.get_net_burn(p_workspace_id, 30) <= 0 then 9999  -- cash-flow positive sentinel
     else round(
       public.get_cash_balance(p_workspace_id) /
       public.get_net_burn(p_workspace_id, 30),

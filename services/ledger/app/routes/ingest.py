@@ -76,89 +76,113 @@ async def ingest_csv(
     imported = 0
     duplicate = 0
 
-    async with acquire() as conn:
-        # Mark upload as processing
-        await conn.execute(
-            """
-            UPDATE public.csv_uploads
-            SET status = 'processing', updated_at = now()
-            WHERE id = $1::uuid
-            """,
-            upload_id,
-        )
+    try:
+        async with acquire() as conn:
+            # Mark upload as processing
+            await conn.execute(
+                """
+                UPDATE public.csv_uploads
+                SET status = 'processing', updated_at = now()
+                WHERE id = $1::uuid
+                """,
+                upload_id,
+            )
 
-        # Bulk insert — skip duplicates via conflict on provider_transaction_id
-        # CSV rows don't have provider IDs so we use a deterministic hash:
-        # (account_id, date, description, amount) as the dedup key.
-        for row in result.rows:
-            provider_id = f"csv:{account_id}:{row.date}:{row.description[:80]}:{row.amount}"
-            try:
+            # Bulk insert — skip duplicates via conflict on provider_transaction_id
+            # CSV rows don't have provider IDs so we use a deterministic hash:
+            # (account_id, date, description, amount) as the dedup key.
+            for row in result.rows:
+                provider_id = f"csv:{account_id}:{row.date}:{row.description[:80]}:{row.amount}"
+                try:
+                    await conn.execute(
+                        """
+                        INSERT INTO public.transactions (
+                            id, workspace_id, account_id,
+                            provider_transaction_id,
+                            date, amount, currency, description,
+                            metadata, created_at, updated_at
+                        ) VALUES (
+                            gen_random_uuid(), $1::uuid, $2::uuid,
+                            $3,
+                            $4, $5, $6, $7,
+                            $8::jsonb, now(), now()
+                        )
+                        ON CONFLICT (account_id, provider_transaction_id)
+                        WHERE provider_transaction_id IS NOT NULL
+                        DO NOTHING
+                        """,
+                        workspace_id,
+                        account_id,
+                        provider_id,
+                        row.date,
+                        float(row.amount),
+                        row.currency,
+                        row.description,
+                        '{"source": "csv"}',
+                    )
+                    imported += 1
+                except Exception as exc:
+                    log.warning("ingest.row.skip", error=str(exc), row=str(row.date))
+                    duplicate += 1
+
+            # Recompute account balance from imported transactions
+            await conn.execute(
+                """
+                UPDATE public.accounts
+                SET current_balance = (
+                    SELECT sum(amount)
+                    FROM public.transactions
+                    WHERE account_id = $1::uuid
+                ),
+                last_synced_at = now(),
+                updated_at = now()
+                WHERE id = $1::uuid
+                """,
+                account_id,
+            )
+
+            # Mark upload done
+            await conn.execute(
+                """
+                UPDATE public.csv_uploads
+                SET status         = 'done',
+                    row_count      = $2,
+                    imported_count = $3,
+                    skipped_count  = $4,
+                    date_from      = $5,
+                    date_to        = $6,
+                    updated_at     = now()
+                WHERE id = $1::uuid
+                """,
+                upload_id,
+                len(result.rows) + result.skipped,
+                imported,
+                result.skipped + duplicate,
+                result.date_from,
+                result.date_to,
+            )
+
+    except Exception as exc:
+        log.error("ingest.csv.error", upload_id=upload_id, error=str(exc))
+        # Best-effort: mark the upload as failed so the UI can surface the error
+        try:
+            async with acquire() as conn:
                 await conn.execute(
                     """
-                    INSERT INTO public.transactions (
-                        id, workspace_id, account_id,
-                        provider_transaction_id,
-                        date, amount, currency, description,
-                        metadata, created_at, updated_at
-                    ) VALUES (
-                        gen_random_uuid(), $1::uuid, $2::uuid,
-                        $3,
-                        $4, $5, $6, $7,
-                        $8::jsonb, now(), now()
-                    )
-                    ON CONFLICT (account_id, provider_transaction_id)
-                    WHERE provider_transaction_id IS NOT NULL
-                    DO NOTHING
+                    UPDATE public.csv_uploads
+                    SET status       = 'error',
+                        error_detail = $2,
+                        updated_at   = now()
+                    WHERE id = $1::uuid
                     """,
-                    workspace_id,
-                    account_id,
-                    provider_id,
-                    row.date,
-                    float(row.amount),
-                    row.currency,
-                    row.description,
-                    '{"source": "csv"}',
+                    upload_id,
+                    str(exc)[:500],
                 )
-                imported += 1
-            except Exception as exc:
-                log.warning("ingest.row.skip", error=str(exc), row=str(row.date))
-                duplicate += 1
-
-        # Recompute account balance from imported transactions
-        await conn.execute(
-            """
-            UPDATE public.accounts
-            SET current_balance = (
-                SELECT sum(amount)
-                FROM public.transactions
-                WHERE account_id = $1::uuid
-            ),
-            last_synced_at = now(),
-            updated_at = now()
-            WHERE id = $1::uuid
-            """,
-            account_id,
-        )
-
-        # Mark upload done
-        await conn.execute(
-            """
-            UPDATE public.csv_uploads
-            SET status       = 'done',
-                row_count    = $2,
-                imported_count = $3,
-                skipped_count  = $4,
-                date_from    = $5,
-                date_to      = $6,
-                updated_at   = now()
-            WHERE id = $1::uuid
-            """,
-            upload_id,
-            len(result.rows) + result.skipped,
-            imported,
-            result.skipped + duplicate,
-            result.date_from,
-            result.date_to,
+        except Exception:
+            pass
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Import failed: {exc}",
         )
 
     log.info(
