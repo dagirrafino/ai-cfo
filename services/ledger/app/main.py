@@ -12,7 +12,12 @@ from app import __version__
 from app.config import get_settings
 from app.db import close_pool, init_pool
 from app.logging_config import configure_logging
-from app.routes import health, metrics
+from app.routes import health, ingest, metrics
+
+# Register Phase 1 tool implementations (side-effect: populates TOOL_REGISTRY)
+import app.tools.expense_tools  # noqa: F401
+import app.tools.revenue_tools  # noqa: F401
+import app.tools.runway_tools   # noqa: F401
 
 log = structlog.get_logger(__name__)
 
@@ -46,4 +51,5 @@ app = FastAPI(
 )
 
 app.include_router(health.router)
-app.include_router(metrics.router, prefix="/internal/ledger")
+app.include_router(metrics.router)
+app.include_router(ingest.router)
