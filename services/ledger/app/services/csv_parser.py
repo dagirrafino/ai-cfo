@@ -77,11 +77,21 @@ def _parse_date(value: object) -> date | None:
     """Parse a date string with pandas, returning a date or None."""
     if pd.isna(value):
         return None
+    s = str(value).strip()
+    # Try common explicit formats first to avoid pandas inference warnings
+    for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y", "%d.%m.%Y", "%m-%d-%Y",
+                "%d-%m-%Y", "%Y%m%d", "%b %d, %Y", "%B %d, %Y"):
+        try:
+            from datetime import datetime
+            return datetime.strptime(s, fmt).date()
+        except ValueError:
+            continue
+    # Fall back to pandas inference
     try:
-        return pd.to_datetime(str(value), dayfirst=False).date()
+        return pd.to_datetime(s, dayfirst=False).date()
     except Exception:
         try:
-            return pd.to_datetime(str(value), dayfirst=True).date()
+            return pd.to_datetime(s, dayfirst=True).date()
         except Exception:
             return None
 
