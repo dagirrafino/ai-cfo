@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { SideBar } from '@/components/shared/side-bar';
+import { MobileNav } from '@/components/shared/mobile-nav';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -21,8 +22,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="text-sm text-muted-foreground">{user.email}</div>
           <ThemeToggle />
         </header>
-        <main className="flex-1 p-6">{children}</main>
+        {/* pb-16 on mobile so content isn't hidden behind the bottom nav */}
+        <main className="flex-1 p-6 pb-20 md:pb-6">{children}</main>
       </div>
+      <MobileNav />
     </div>
   );
 }

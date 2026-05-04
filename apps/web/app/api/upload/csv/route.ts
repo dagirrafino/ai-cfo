@@ -12,7 +12,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { ledgerClient } from '@/lib/ledger-client';
-import { serverEnv } from '@/lib/env';
+import { inngest } from '@/lib/inngest/client';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -90,6 +90,16 @@ export async function POST(request: NextRequest) {
       { status: 503 },
     );
   }
+
+  // Fire Inngest event so background jobs (Phase 2: AI categorisation) can react
+  await inngest.send({
+    name: 'csv/uploaded',
+    data: {
+      workspace_id: workspaceId,
+      upload_id: upload.id,
+      imported_count: result.imported ?? 0,
+    },
+  });
 
   return NextResponse.json({ ...result, upload_id: upload.id });
 }
