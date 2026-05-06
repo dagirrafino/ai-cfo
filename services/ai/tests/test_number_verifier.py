@@ -29,9 +29,9 @@ class TestExtractFromText:
         assert 8.3 in nums
 
     def test_percentage(self) -> None:
-        # % is stripped, raw value kept
+        # % suffix normalises to decimal (42% → 0.42)
         nums = extract_numbers_from_text("Net margin is 42%.")
-        assert any(abs(n - 42) < 0.01 for n in nums)
+        assert any(abs(n - 0.42) < 0.001 for n in nums)
 
     def test_deduplicated(self) -> None:
         nums = extract_numbers_from_text("You spent $100 and also $100.")
