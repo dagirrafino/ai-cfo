@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     openai_api_key: str | None = Field(default=None)
 
     # Model selection — easy to swap as new versions ship
-    model_reasoning: str = Field(default="claude-sonnet-4-5")
+    model_reasoning: str = Field(default="claude-sonnet-4-7")
     model_cheap: str = Field(default="claude-haiku-3-5")
     embeddings_model: str = Field(default="text-embedding-3-small")
 

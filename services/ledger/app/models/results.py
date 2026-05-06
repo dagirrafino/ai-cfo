@@ -54,3 +54,19 @@ class MRRResult(ToolResultBase):
     arr: Decimal
     as_of_date: date
     currency: str
+
+
+class TransactionSummary(BaseModel):
+    id: str
+    date: date
+    description: str
+    amount: Decimal
+    currency: str
+
+
+class SearchTransactionsResult(ToolResultBase):
+    transactions: list[TransactionSummary]
+    total_count: int
+    total_amount: Decimal
+    query: str
+    currency: str
