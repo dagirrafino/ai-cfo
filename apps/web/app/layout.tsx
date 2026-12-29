@@ -22,8 +22,7 @@ export const metadata: Metadata = {
     template: '%s · AI CFO',
   },
   description:
-    'A conversational AI CFO for solo founders and micro-SMBs. Answers the questions a real CFO would: runway, burn, hiring, pricing.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
+    'A financial assistant for solo founders. Ask about runway, burn and revenue, with every number checked against your data.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
