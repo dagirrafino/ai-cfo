@@ -84,8 +84,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(
       {
-        error:
-          'Ledger service is not running. Start it with: cd services/ledger && uvicorn app.main:app --port 8001',
+        error: 'The import is not available right now. Please try again later.',
       },
       { status: 503 },
     );

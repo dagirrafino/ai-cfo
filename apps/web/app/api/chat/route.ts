@@ -15,7 +15,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getUserWorkspace } from '@/lib/actions/workspace';
-import { serverEnv } from '@/lib/env';
+import { getServerEnv } from '@/lib/env.server';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -101,8 +101,7 @@ export async function POST(request: NextRequest) {
     .map((m) => ({ role: m.role, content: m.content }));
 
   // Call AI service
-  const aiUrl = serverEnv.AI_SERVICE_URL;
-  const apiKey = serverEnv.INTERNAL_API_KEY;
+  const { AI_SERVICE_URL: aiUrl, INTERNAL_API_KEY: apiKey } = getServerEnv();
 
   let aiResponse: Response;
   try {

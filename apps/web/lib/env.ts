@@ -1,42 +1,12 @@
 import { z } from 'zod';
 
-/**
- * Type-safe env access. Validates required vars at startup; throws fast if missing.
- * Add new vars here as they're introduced.
- */
-
-const serverEnvSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-  INNGEST_EVENT_KEY: z.string().optional(),
-  INNGEST_SIGNING_KEY: z.string().optional(),
-  LEDGER_SERVICE_URL: z.string().url().default('http://localhost:8001'),
-  AI_SERVICE_URL: z.string().url().default('http://localhost:8002'),
-  INTERNAL_API_KEY: z.string().optional(),
-});
-
+/** Settings that are safe in the browser. Server settings are in env.server.ts. */
 const clientEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
 });
 
-function readClient() {
-  return clientEnvSchema.parse({
-    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  });
-}
-
-function readServer() {
-  if (typeof window !== 'undefined') {
-    throw new Error('serverEnv may only be used on the server');
-  }
-  // Empty strings in .env.local are treated as unset for optional validators
-  const env = Object.fromEntries(
-    Object.entries(process.env).map(([k, v]) => [k, v === '' ? undefined : v])
-  );
-  return serverEnvSchema.parse(env);
-}
-
-export const clientEnv = readClient();
-export const serverEnv = typeof window === 'undefined' ? readServer() : (null as never);
+export const clientEnv = clientEnvSchema.parse({
+  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+});

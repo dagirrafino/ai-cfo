@@ -5,9 +5,8 @@
  * the Python service running) - callers should handle null returns.
  */
 
-import { serverEnv } from '@/lib/env';
+import { getServerEnv } from '@/lib/env.server';
 
-// serverEnv is a validated object (not a function) - access properties directly.
 
 export interface CashBalanceResult {
   total: number;
@@ -70,14 +69,14 @@ export interface IngestSummary {
 }
 
 function ledgerUrl(path: string): string {
-  const base = serverEnv.LEDGER_SERVICE_URL ?? 'http://localhost:8001';
+  const base = getServerEnv().LEDGER_SERVICE_URL;
   return `${base}${path}`;
 }
 
 function headers(): Record<string, string> {
   return {
     'Content-Type': 'application/json',
-    'x-internal-api-key': serverEnv.INTERNAL_API_KEY ?? '',
+    'X-Internal-Key': getServerEnv().INTERNAL_API_KEY ?? '',
   };
 }
 
@@ -124,7 +123,7 @@ export const ledgerClient = {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-internal-api-key': serverEnv.INTERNAL_API_KEY ?? '',
+          'X-Internal-Key': getServerEnv().INTERNAL_API_KEY ?? '',
         },
         body: JSON.stringify(body),
       });
@@ -139,7 +138,7 @@ export const ledgerClient = {
     try {
       const res = await fetch(ledgerUrl('/internal/ledger/ingest/csv'), {
         method: 'POST',
-        headers: { 'x-internal-api-key': serverEnv.INTERNAL_API_KEY ?? '' },
+        headers: { 'X-Internal-Key': getServerEnv().INTERNAL_API_KEY ?? '' },
         body: formData,
       });
       if (!res.ok) {
