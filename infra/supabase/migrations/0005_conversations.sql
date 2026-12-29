@@ -1,7 +1,5 @@
--- =============================================================
 -- 0005_conversations.sql
 -- Conversations + messages for the AI Chat (Ask Your CFO).
--- =============================================================
 
 create table public.conversations (
   id uuid primary key default gen_random_uuid(),

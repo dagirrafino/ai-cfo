@@ -1,8 +1,6 @@
--- =============================================================
 -- 0001_init.sql
 -- Profiles, workspaces, workspace members.
 -- The auth.users table is managed by Supabase Auth.
--- =============================================================
 
 -- Required extensions
 create extension if not exists "pgcrypto";
@@ -18,9 +16,7 @@ begin
 end;
 $$;
 
--- ----------------------------------------------------------------
 -- profiles: 1:1 extension of auth.users
--- ----------------------------------------------------------------
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text not null,
@@ -60,9 +56,7 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- ----------------------------------------------------------------
 -- workspaces: a company's view of the product
--- ----------------------------------------------------------------
 create table public.workspaces (
   id uuid primary key default gen_random_uuid(),
   name text not null,
@@ -87,9 +81,7 @@ create trigger workspaces_set_updated_at
   before update on public.workspaces
   for each row execute function public.set_updated_at();
 
--- ----------------------------------------------------------------
 -- workspace_members: founders inviting accountants, co-founders
--- ----------------------------------------------------------------
 create table public.workspace_members (
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
   user_id uuid not null references public.profiles(id) on delete cascade,

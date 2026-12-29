@@ -10,8 +10,8 @@ export default function DecisionsPage() {
   return (
     <EmptyState
       icon={<ClipboardCheck className="h-8 w-8" />}
-      title="Decision Journal — coming in Phase 3"
-      description="Log financial decisions with expected outcomes; the AI auto-reviews them at your chosen review date."
+      title="Decision journal (planned)"
+      description="Record a financial decision with the outcome you expect, then review it on a date you choose."
     />
   );
 }

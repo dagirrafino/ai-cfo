@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
   const result = await ledgerClient.ingestCsv(ledgerForm);
 
   if (!result) {
-    // Ledger service unavailable — mark upload as error
+    // Ledger service unavailable - mark upload as error
     await db
       .from('csv_uploads')
       .update({ status: 'error', error_detail: 'Ledger service unavailable' })
@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Fire Inngest event so background jobs (Phase 2: AI categorisation) can react
+  // Fire Inngest event so background jobs can react
   await inngest.send({
     name: 'csv/uploaded',
     data: {

@@ -1,7 +1,5 @@
--- =============================================================
 -- seed.sql
 -- System categories used by all workspaces. Run after migrations.
--- =============================================================
 
 insert into public.categories (workspace_id, name, type, is_system, color) values
   -- Income

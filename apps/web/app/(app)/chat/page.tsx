@@ -23,7 +23,7 @@ export default function ChatPage() {
   const [hydrated, setHydrated] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
-  // ── Load existing conversation from localStorage on mount ────────────────
+  // Load existing conversation from localStorage on mount
   useEffect(() => {
     const stored = localStorage.getItem(CONV_KEY);
     if (stored) {
@@ -44,7 +44,7 @@ export default function ChatPage() {
           }
         })
         .catch(() => {
-          // stale conversation — start fresh
+          // stale conversation - start fresh
           localStorage.removeItem(CONV_KEY);
           setConvId(null);
         });
@@ -123,7 +123,7 @@ export default function ChatPage() {
       <div className="shrink-0 border-b px-1 pb-3 pt-1">
         <h1 className="text-xl font-semibold">Ask Your CFO</h1>
         <p className="text-xs text-muted-foreground">
-          All numbers come from your actual data — never invented.
+          Numbers are checked against your transactions before they are shown.
         </p>
       </div>
 

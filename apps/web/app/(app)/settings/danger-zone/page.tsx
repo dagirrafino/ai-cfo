@@ -10,8 +10,8 @@ export default function DangerZonePage() {
   return (
     <EmptyState
       icon={<AlertTriangle className="h-8 w-8" />}
-      title="Account deletion + data export — Phase 4"
-      description="GDPR-compliant export + irreversible account deletion will live here."
+      title="Data export and account deletion (planned)"
+      description="Download your data or permanently delete your account."
     />
   );
 }

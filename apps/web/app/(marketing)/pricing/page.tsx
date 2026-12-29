@@ -16,7 +16,7 @@ const TIERS = [
     cadence: '/forever',
     description: 'Try it on your own data.',
     features: ['1 workspace', 'CSV upload', 'Basic dashboard', 'Community support'],
-    cta: 'Start free',
+    cta: 'Create account',
     href: '/signup',
   },
   {
@@ -30,7 +30,7 @@ const TIERS = [
       'Ask Your CFO (50 messages/mo)',
       'Weekly digest',
     ],
-    cta: 'Start trial',
+    cta: 'Create account',
     href: '/signup?plan=starter',
   },
   {
@@ -45,7 +45,7 @@ const TIERS = [
       'Decision Journal',
       'Scenario modeling',
     ],
-    cta: 'Start trial',
+    cta: 'Create account',
     href: '/signup?plan=pro',
     highlighted: true,
   },
@@ -55,7 +55,7 @@ const TIERS = [
     cadence: '/month',
     description: 'Multi-member teams.',
     features: ['Everything in Pro', '5 team members', 'Audit log access', 'Priority support'],
-    cta: 'Start trial',
+    cta: 'Create account',
     href: '/signup?plan=business',
   },
 ];
@@ -64,9 +64,9 @@ export default function PricingPage() {
   return (
     <div className="container py-16">
       <div className="mx-auto max-w-2xl text-center">
-        <h1 className="text-4xl font-bold tracking-tight">Pricing that respects your runway.</h1>
+        <h1 className="text-4xl font-bold tracking-tight">Planned pricing</h1>
         <p className="mt-4 text-lg text-muted-foreground">
-          Cheaper than your Notion subscription. Cancel anytime.
+          AI CFO is still in development. These plans are not on sale yet.
         </p>
       </div>
       <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">

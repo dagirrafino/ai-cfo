@@ -19,7 +19,7 @@ export async function createClient() {
               cookieStore.set(name, value, options as Parameters<typeof cookieStore.set>[2]),
             );
           } catch {
-            // setAll called from a Server Component — ignored if middleware refreshes sessions.
+            // setAll called from a Server Component - ignored if middleware refreshes sessions.
           }
         },
       },

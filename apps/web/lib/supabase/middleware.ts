@@ -7,7 +7,6 @@ const PUBLIC_PATHS = [
   '/',
   '/pricing',
   '/security',
-  '/blog',
   '/login',
   '/signup',
   '/auth/callback',

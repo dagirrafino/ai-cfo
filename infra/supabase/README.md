@@ -8,11 +8,14 @@ This directory holds the Postgres schema, RLS policies, and seed data for AI CFO
 |---|---|
 | `0001_init.sql` | Profiles, workspaces, workspace_members, helper triggers |
 | `0002_integrations.sql` | OAuth integrations, accounts, categories |
-| `0003_transactions.sql` | Transactions (the heart of the system) + pg_trgm |
+| `0003_transactions.sql` | Transactions + pg_trgm |
 | `0004_metrics.sql` | Daily metric snapshots |
 | `0005_conversations.sql` | Chat conversations and messages |
 | `0006_decisions.sql` | Decisions, scenarios, alerts, audit_logs, csv_uploads, waitlist |
 | `0007_rls_policies.sql` | Row Level Security on every workspace-scoped table |
+| `0008_metric_functions.sql` | Dashboard metrics |
+| `0009_csv_uploads.sql` | CSV upload records |
+| `0010_monthly_view_functions.sql` | Monthly cash flow and P&L |
 
 Migrations are designed to run in numeric order against an empty database.
 The `is_workspace_member()` helper in `0007_rls_policies.sql` is the canonical
@@ -27,7 +30,7 @@ supabase start          # spins up Postgres, Studio, GoTrue, etc. via Docker
 supabase db reset       # applies migrations + seed.sql
 ```
 
-## Production setup (Phase 0b — needs Niko)
+## Production setup
 
 1. Create a project at https://supabase.com/dashboard
 2. Link the local CLI: `supabase link --project-ref <ref>`

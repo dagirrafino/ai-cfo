@@ -10,7 +10,7 @@ export default function TeamPage() {
   return (
     <EmptyState
       icon={<Users className="h-8 w-8" />}
-      title="Invite teammates — Phase 4"
+      title="Invite teammates (planned)"
       description="Add co-founders or accountants as viewers or admins."
     />
   );

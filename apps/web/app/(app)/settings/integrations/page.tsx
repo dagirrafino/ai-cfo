@@ -87,7 +87,7 @@ export default async function IntegrationsPage({
         </CardContent>
       </Card>
 
-      {/* Stripe — coming soon */}
+      {/* Stripe */}
       <Card className="opacity-60">
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -95,7 +95,7 @@ export default async function IntegrationsPage({
               <Zap className="h-5 w-5" />
               <CardTitle>Stripe</CardTitle>
             </div>
-            <Badge variant="secondary">Coming in Phase 1b</Badge>
+            <Badge variant="secondary">Planned</Badge>
           </div>
           <CardDescription>
             Connect Stripe to automatically sync revenue, refunds, and payouts.

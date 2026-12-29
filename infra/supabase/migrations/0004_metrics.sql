@@ -1,7 +1,5 @@
--- =============================================================
 -- 0004_metrics.sql
 -- Daily metric snapshots for fast dashboard reads.
--- =============================================================
 
 create table public.metric_snapshots (
   id uuid primary key default gen_random_uuid(),

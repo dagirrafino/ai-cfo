@@ -8,37 +8,28 @@ export const metadata: Metadata = {
 export default function SecurityPage() {
   return (
     <article className="container max-w-3xl py-16 prose prose-neutral dark:prose-invert">
-      <h1>Security at AI CFO</h1>
+      <h1>Security</h1>
       <p className="lead">
-        We handle financial data. We treat it like the financial data of someone who would otherwise
-        hire a $400/hr CPA.
-      </p>
-      <h2>Data in transit and at rest</h2>
-      <p>
-        TLS 1.3 enforced everywhere. Database encrypted at rest with AES-256. OAuth tokens
-        encrypted at the application layer before storage.
+        AI CFO is still in development. This page describes what is in place today.
       </p>
       <h2>Access control</h2>
       <p>
-        Postgres Row Level Security on every workspace-scoped table. The only data you can read is
-        data attached to a workspace you are a member of. No exceptions.
+        Every table with financial data uses Postgres Row Level Security, so you can only read data
+        from workspaces you belong to.
       </p>
-      <h2>What we never do</h2>
-      <ul>
-        <li>We never log auth tokens.</li>
-        <li>We never expose tokens in API responses.</li>
-        <li>We never use your data to train models.</li>
-        <li>We never share account numbers in full — last 4 digits only in the UI.</li>
-      </ul>
-      <h2>Compliance roadmap</h2>
+      <h2>Bank data</h2>
       <p>
-        SOC 2 Type 1 once we hit $10k MRR; Type 2 at $50k MRR. Until then, the ToS and our DPA are
-        the contractual basis.
+        Transactions come from the CSV files you upload. AI CFO does not ask for your bank login
+        and cannot move money.
+      </p>
+      <h2>AI answers</h2>
+      <p>
+        Your question and the figures needed to answer it are sent to a language model provider.
+        Numbers in the answer are checked against your data before you see them.
       </p>
       <h2>Reporting a vulnerability</h2>
       <p>
-        Email security@ai-cfo.example with details. We respond within 48 hours during business
-        days.
+        Email <a href="mailto:contact.serafino@proton.me">contact.serafino@proton.me</a>.
       </p>
     </article>
   );

@@ -10,7 +10,7 @@ Language models are good at explaining finances and bad at arithmetic. A made-up
 
 1. The model picks from a set of typed Python tools (runway, burn, MRR, expenses, transaction search).
 2. The ledger service runs the tool against the database and returns structured results.
-3. A verifier extracts every number from the drafted answer and checks that it appears in those results.
+3. A verifier extracts every number from the drafted answer and checks that it appears in those results. If one does not, the answer is not shown.
 
 ## Architecture
 

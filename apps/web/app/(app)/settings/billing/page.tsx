@@ -10,8 +10,8 @@ export default function BillingPage() {
   return (
     <EmptyState
       icon={<CreditCard className="h-8 w-8" />}
-      title="Billing — wired in Phase 4"
-      description="Stripe Customer Portal will manage your subscription here."
+      title="Billing (planned)"
+      description="There are no paid plans yet."
     />
   );
 }

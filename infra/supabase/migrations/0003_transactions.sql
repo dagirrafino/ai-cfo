@@ -1,7 +1,5 @@
--- =============================================================
 -- 0003_transactions.sql
 -- Transactions: the heart of the system.
--- =============================================================
 
 create table public.transactions (
   id uuid primary key default gen_random_uuid(),

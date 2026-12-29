@@ -1,11 +1,7 @@
--- =============================================================
 -- 0002_integrations.sql
 -- OAuth integrations + accounts + categories.
--- =============================================================
 
--- ----------------------------------------------------------------
 -- integrations: OAuth connections to external systems
--- ----------------------------------------------------------------
 create table public.integrations (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
@@ -30,9 +26,7 @@ create trigger integrations_set_updated_at
   before update on public.integrations
   for each row execute function public.set_updated_at();
 
--- ----------------------------------------------------------------
 -- accounts: bank accounts, credit cards, Stripe accounts, etc.
--- ----------------------------------------------------------------
 create table public.accounts (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
@@ -57,9 +51,7 @@ create trigger accounts_set_updated_at
   before update on public.accounts
   for each row execute function public.set_updated_at();
 
--- ----------------------------------------------------------------
 -- categories: system + workspace-defined
--- ----------------------------------------------------------------
 create table public.categories (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid references public.workspaces(id) on delete cascade,

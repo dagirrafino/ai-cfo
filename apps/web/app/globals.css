@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    /* AI CFO — Deep Green Theme (Light Mode) */
+    /* AI CFO - Deep Green Theme (Light Mode) */
     --background: 0 0% 100%;
     --foreground: 155 20% 10%;
 
@@ -38,7 +38,7 @@
   }
 
   .dark {
-    /* AI CFO — Deep Green Theme (Dark Mode) */
+    /* AI CFO - Deep Green Theme (Dark Mode) */
     --background: 155 18% 7%;
     --foreground: 150 12% 95%;
 

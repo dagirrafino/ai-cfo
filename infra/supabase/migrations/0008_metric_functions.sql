@@ -1,14 +1,10 @@
--- =============================================================
 -- 0008_metric_functions.sql
--- Postgres-native metric functions used by the dashboard (Phase 1)
--- and as the ground-truth for ledger service tool calls (Phase 2+).
+-- Postgres-native metric functions used by the dashboard
+-- and as the ground-truth for ledger service tool calls.
 -- All functions are SECURITY DEFINER so they run as the DB owner
 -- and can aggregate across workspace data safely.
--- =============================================================
 
--- ----------------------------------------------------------------
 -- Cash balance: sum of all non-credit-card active account balances
--- ----------------------------------------------------------------
 create or replace function public.get_cash_balance(p_workspace_id uuid)
 returns numeric
 language sql
@@ -24,10 +20,8 @@ as $$
     and current_balance is not null;
 $$;
 
--- ----------------------------------------------------------------
 -- Gross burn: total outflows (negative transactions) over a window
 -- Returns a positive number representing total spent.
--- ----------------------------------------------------------------
 create or replace function public.get_gross_burn(
   p_workspace_id uuid,
   p_days        int default 30
@@ -47,10 +41,8 @@ as $$
     and is_pending  = false;
 $$;
 
--- ----------------------------------------------------------------
 -- Net burn: outflows minus inflows over the window.
 -- Positive = burning cash. Negative = cash-flow positive.
--- ----------------------------------------------------------------
 create or replace function public.get_net_burn(
   p_workspace_id uuid,
   p_days        int default 30
@@ -69,11 +61,9 @@ as $$
     and is_pending  = false;
 $$;
 
--- ----------------------------------------------------------------
 -- MRR: sum of positive (income) transactions in the last 30 days.
 -- For CSV-sourced data this is "monthly revenue", not strict MRR.
 -- Stripe-sourced data tagged with category 'revenue' is preferred.
--- ----------------------------------------------------------------
 create or replace function public.get_mrr(p_workspace_id uuid)
 returns numeric
 language sql
@@ -90,9 +80,7 @@ as $$
     and is_pending  = false;
 $$;
 
--- ----------------------------------------------------------------
 -- Runway: cash_balance / monthly_burn (in months). NULL when burn = 0.
--- ----------------------------------------------------------------
 create or replace function public.get_runway_months(p_workspace_id uuid)
 returns numeric
 language sql
@@ -110,10 +98,8 @@ as $$
   end;
 $$;
 
--- ----------------------------------------------------------------
 -- Recent transactions: ordered list for dashboard widget.
 -- Uses RLS-safe approach: called server-side with service role.
--- ----------------------------------------------------------------
 create or replace function public.get_recent_transactions(
   p_workspace_id uuid,
   p_limit        int default 10
@@ -146,9 +132,7 @@ as $$
   limit p_limit;
 $$;
 
--- ----------------------------------------------------------------
 -- Grant execute to anon + authenticated (Supabase roles)
--- ----------------------------------------------------------------
 grant execute on function public.get_cash_balance(uuid)              to anon, authenticated;
 grant execute on function public.get_gross_burn(uuid, int)           to anon, authenticated;
 grant execute on function public.get_net_burn(uuid, int)             to anon, authenticated;

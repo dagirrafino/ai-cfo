@@ -1,11 +1,7 @@
--- =============================================================
 -- 0006_decisions.sql
 -- Decisions, scenarios, alerts, audit logs, CSV uploads, waitlist.
--- =============================================================
 
--- ----------------------------------------------------------------
 -- decisions: the Decision Journal moat feature
--- ----------------------------------------------------------------
 create table public.decisions (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
@@ -29,9 +25,7 @@ create index idx_decisions_review_due
   on public.decisions(review_at)
   where status = 'active' and review_at is not null;
 
--- ----------------------------------------------------------------
--- scenarios (Phase 1.5)
--- ----------------------------------------------------------------
+-- scenarios
 create table public.scenarios (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
@@ -52,9 +46,7 @@ create trigger scenarios_set_updated_at
   before update on public.scenarios
   for each row execute function public.set_updated_at();
 
--- ----------------------------------------------------------------
 -- alerts: proactive notifications
--- ----------------------------------------------------------------
 create table public.alerts (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
@@ -72,9 +64,7 @@ create index idx_alerts_workspace_active
   on public.alerts(workspace_id, created_at desc)
   where dismissed_at is null;
 
--- ----------------------------------------------------------------
 -- audit_logs: compliance + debugging
--- ----------------------------------------------------------------
 create table public.audit_logs (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid references public.workspaces(id) on delete cascade,
@@ -91,9 +81,7 @@ create table public.audit_logs (
 create index idx_audit_logs_workspace on public.audit_logs(workspace_id, created_at desc);
 create index idx_audit_logs_action on public.audit_logs(action, created_at desc);
 
--- ----------------------------------------------------------------
 -- csv_uploads: bank exports for users without integrations
--- ----------------------------------------------------------------
 create table public.csv_uploads (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
@@ -108,9 +96,7 @@ create table public.csv_uploads (
 
 create index idx_csv_uploads_workspace on public.csv_uploads(workspace_id, created_at desc);
 
--- ----------------------------------------------------------------
--- waitlist: pre-launch capture (no workspace_id, no RLS — public insert allowed via API)
--- ----------------------------------------------------------------
+-- waitlist: pre-launch capture (no workspace_id, no RLS - public insert allowed via API)
 create table public.waitlist (
   id uuid primary key default gen_random_uuid(),
   email text unique not null,

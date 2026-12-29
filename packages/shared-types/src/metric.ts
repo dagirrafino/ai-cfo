@@ -1,7 +1,7 @@
 /**
  * Result types for ledger tool functions.
  * The Python services return these shapes; the verification layer relies on
- * the structural contract — particularly `sourceTransactionIds` for citations.
+ * the structural contract - particularly `sourceTransactionIds` for citations.
  */
 
 export interface ToolResultBase {

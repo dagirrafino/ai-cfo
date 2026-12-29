@@ -9,8 +9,6 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
         <div className="container flex flex-col items-center justify-between gap-4 text-sm text-muted-foreground sm:flex-row">
           <p>© {new Date().getFullYear()} AI CFO. All rights reserved.</p>
           <div className="flex gap-6">
-            <a href="/privacy">Privacy</a>
-            <a href="/terms">Terms</a>
             <a href="/security">Security</a>
           </div>
         </div>

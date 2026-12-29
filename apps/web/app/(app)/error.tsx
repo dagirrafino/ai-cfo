@@ -12,7 +12,6 @@ export default function AppError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log to your error tracking service in Phase 4
     console.error(error);
   }, [error]);
 

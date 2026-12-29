@@ -1,8 +1,6 @@
--- =============================================================
 -- 0009_csv_uploads.sql
 -- Tracks CSV file uploads: status, row counts, errors.
 -- Enables idempotent re-processing and audit trail.
--- =============================================================
 
 create table public.csv_uploads (
   id            uuid primary key default gen_random_uuid(),

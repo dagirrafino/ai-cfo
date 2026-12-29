@@ -9,29 +9,26 @@ export default function HomePage() {
       {/* Hero */}
       <section className="container flex flex-col items-center gap-6 py-24 text-center md:py-32">
         <div className="rounded-full border bg-secondary px-4 py-1.5 text-xs font-medium text-secondary-foreground">
-          Built for solo founders. Trusted by your future self.
+          Built for solo founders. In development.
         </div>
         <h1 className="max-w-3xl text-4xl font-bold tracking-tight md:text-6xl">
           A CFO that actually <span className="text-primary">talks to you</span>, knows your numbers
           cold.
         </h1>
         <p className="max-w-2xl text-lg text-muted-foreground">
-          Connect Stripe, your accounting, and your bank. Ask anything: how long is my runway, can I
-          afford to hire, why did margin compress. Real numbers, no hallucinations.
+          Import your bank transactions and ask how long your runway is or where the money went.
+          Every number in the answer is checked against your own data.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Button size="lg" asChild>
             <Link href="/signup">
-              Start free <ArrowRight className="ml-1 h-4 w-4" />
+              Try it <ArrowRight className="ml-1 h-4 w-4" />
             </Link>
           </Button>
           <Button size="lg" variant="outline" asChild>
             <Link href="/pricing">See pricing</Link>
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">
-          14-day trial · No credit card · Cancel anytime
-        </p>
       </section>
 
       {/* Value props */}
@@ -57,18 +54,18 @@ const VALUE_PROPS = [
     icon: Brain,
     title: 'Talks like a CFO, computes like a ledger',
     body:
-      'Every number comes from your real data through typed financial functions. The AI narrates; it never invents. No hallucinated runway.',
+      'Every number comes from your real data through typed financial functions. An answer with a number that cannot be traced is not shown.',
   },
   {
     icon: Zap,
-    title: 'Set up in minutes, not days',
+    title: 'Start with a CSV',
     body:
-      'Connect Stripe in two clicks. Add your accounting later. Upload a CSV if you have nothing else. Dashboard populates in under 5 minutes.',
+      'Upload an export from your bank to fill the dashboard, cash flow and P&L pages. Stripe and accounting connections are planned.',
   },
   {
     icon: ShieldCheck,
     title: 'Decision support, not advice',
     body:
-      'We do not pretend to be your fiduciary. We give you clarity, opinions, and the receipts. You make the call.',
+      'AI CFO shows the figures and the transactions behind them. It does not give financial, legal or tax advice.',
   },
 ];

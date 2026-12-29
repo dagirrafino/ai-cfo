@@ -17,9 +17,6 @@ export function NavBar() {
           <Link href="/security" className="text-muted-foreground hover:text-foreground">
             Security
           </Link>
-          <Link href="/blog" className="text-muted-foreground hover:text-foreground">
-            Blog
-          </Link>
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />

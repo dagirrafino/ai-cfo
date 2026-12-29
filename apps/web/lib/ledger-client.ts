@@ -2,12 +2,12 @@
  * Typed HTTP client for the Python ledger service.
  *
  * Falls back gracefully when LEDGER_SERVICE_URL is localhost (dev without
- * the Python service running) — callers should handle null returns.
+ * the Python service running) - callers should handle null returns.
  */
 
 import { serverEnv } from '@/lib/env';
 
-// serverEnv is a validated object (not a function) — access properties directly.
+// serverEnv is a validated object (not a function) - access properties directly.
 
 export interface CashBalanceResult {
   total: number;

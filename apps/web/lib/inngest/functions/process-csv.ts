@@ -5,7 +5,6 @@ import { inngest } from '@/lib/inngest/client';
  *
  * Triggered after a CSV upload record is created (status='done').
  * For now: snapshot metrics so the dashboard reflects the latest import.
- * Phase 2: enqueue AI categorisation for uncategorised transactions.
  */
 export const processCsvUploaded = inngest.createFunction(
   { id: 'process-csv-uploaded', name: 'Process CSV Upload' },
@@ -29,9 +28,6 @@ export const processCsvUploaded = inngest.createFunction(
       });
       return { ok: true };
     });
-
-    // Phase 2 hook: AI categorisation would go here
-    // await step.run('categorise-transactions', ...)
 
     return { ok: true, workspace_id, upload_id };
   },

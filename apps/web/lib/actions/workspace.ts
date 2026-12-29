@@ -31,7 +31,7 @@ export async function getUserWorkspace(): Promise<WorkspaceRow | null> {
     .single();
 
   if (!data) return null;
-  // @ts-expect-error — nested select type
+  // @ts-expect-error - nested select type
   return data.workspaces as WorkspaceRow;
 }
 

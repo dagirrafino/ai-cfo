@@ -1,7 +1,7 @@
 /**
- * Supabase Database type definition — Phase 1.
+ * Supabase Database type definition.
  *
- * Hand-authored to match the SQL migrations. Regenerate from Phase 2 with:
+ * Hand-authored to match the SQL migrations. Regenerate with:
  *   npx supabase gen types typescript --linked > packages/shared-types/src/database.ts
  *
  * IMPORTANT: Use explicit Insert types (no Omit<Database[...]> self-references)

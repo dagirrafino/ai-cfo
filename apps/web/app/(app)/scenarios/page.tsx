@@ -10,7 +10,7 @@ export default function ScenariosPage() {
   return (
     <EmptyState
       icon={<GitBranch className="h-8 w-8" />}
-      title="Scenario modeling — Phase 1.5 / 3"
+      title="Scenario modeling (planned)"
       description="Model hires, pricing changes, and cost cuts with runway impact."
     />
   );
