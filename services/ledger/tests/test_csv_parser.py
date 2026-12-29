@@ -5,14 +5,12 @@ from __future__ import annotations
 from decimal import Decimal
 from textwrap import dedent
 
-import pytest
-
 from app.services.csv_parser import ParseResult, parse_csv
-
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def csv(text: str) -> bytes:
     return dedent(text).strip().encode()
@@ -21,6 +19,7 @@ def csv(text: str) -> bytes:
 # ---------------------------------------------------------------------------
 # Format A: Date, Description, Amount  (signed)
 # ---------------------------------------------------------------------------
+
 
 class TestFormatA:
     def test_basic_signed_amount(self) -> None:
@@ -63,6 +62,7 @@ class TestFormatA:
 
     def test_date_range_computed(self) -> None:
         from datetime import date
+
         data = csv("""
             Date,Description,Amount
             2024-01-15,A,10
@@ -94,6 +94,7 @@ class TestFormatA:
 # ---------------------------------------------------------------------------
 # Format B: Date, Description, Debit, Credit  (separate columns)
 # ---------------------------------------------------------------------------
+
 
 class TestFormatB:
     def test_basic_debit_credit(self) -> None:
@@ -134,6 +135,7 @@ class TestFormatB:
 # Format C: Date, Description, Debit, Credit, Balance
 # ---------------------------------------------------------------------------
 
+
 class TestFormatC:
     def test_balance_column_ignored(self) -> None:
         """Balance column should not affect parsed amounts."""
@@ -151,6 +153,7 @@ class TestFormatC:
 # ---------------------------------------------------------------------------
 # Separator detection
 # ---------------------------------------------------------------------------
+
 
 class TestSeparators:
     def test_semicolon_separator(self) -> None:
@@ -173,21 +176,25 @@ class TestSeparators:
 # Date parsing
 # ---------------------------------------------------------------------------
 
+
 class TestDateParsing:
     def test_iso_date(self) -> None:
         from datetime import date
+
         data = csv("Date,Description,Amount\n2024-06-15,Test,10")
         result = parse_csv(data)
         assert result.rows[0].date == date(2024, 6, 15)
 
     def test_us_slash_date(self) -> None:
         from datetime import date
+
         data = csv("Date,Description,Amount\n01/15/2024,Test,10")
         result = parse_csv(data)
         assert result.rows[0].date == date(2024, 1, 15)
 
     def test_eu_dot_date(self) -> None:
         from datetime import date
+
         data = csv("Date,Description,Amount\n15.06.2024,Test,10")
         result = parse_csv(data)
         assert result.rows[0].date == date(2024, 6, 15)
@@ -206,6 +213,7 @@ class TestDateParsing:
 # ---------------------------------------------------------------------------
 # Edge cases
 # ---------------------------------------------------------------------------
+
 
 class TestEdgeCases:
     def test_empty_bytes(self) -> None:

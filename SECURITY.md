@@ -1,6 +1,6 @@
 # Security
 
-This file is the implementation companion to PRD §10. It documents the security posture in concrete terms — what we do, where it lives in the code, and what triggers a re-review.
+This file documents the security posture in concrete terms — what we do, where it lives in the code, and what triggers a re-review.
 
 ## Authentication
 
@@ -64,11 +64,11 @@ A handler that processes an unverified payload is a bug.
 
 ## Disclaimers
 
-Every AI response carries a footer (PRD §10.7):
+Every AI response carries a footer:
 
 > AI-generated using your connected data. Not financial, legal, or tax advice. Verify before acting on important decisions.
 
-## Compliance roadmap (PRD §10.6)
+## Compliance roadmap
 
 | Stage | Compliance step |
 |---|---|

@@ -2,7 +2,7 @@
 
 FastAPI service that owns deterministic financial computations and LLM tool functions for AI CFO.
 
-**Architectural rule:** every numeric value rendered by the AI flows through one of the typed tool functions defined here. The LLM never invents numbers. See `/PRD.md` §2.3.
+**Architectural rule:** every numeric value rendered by the AI flows through one of the typed tool functions defined here. The LLM never invents numbers. See `ARCHITECTURE.md`.
 
 ## Layout
 

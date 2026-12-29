@@ -1,5 +1,5 @@
 """Verification layer — extracts numeric tokens from LLM output and confirms
-each is grounded in a tool result. See PRD §6.3.
+each is grounded in a tool result.
 
 Phase 0 ships the contract (number_verifier signature). Phase 2 lands the real
 implementation alongside the chat chain.

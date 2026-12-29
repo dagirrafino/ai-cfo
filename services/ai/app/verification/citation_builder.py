@@ -6,7 +6,6 @@ link back to the transactions that produced it.
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Any
 
 

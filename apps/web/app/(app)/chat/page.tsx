@@ -137,7 +137,7 @@ export default function ChatPage() {
             <div>
               <p className="font-medium">What do you want to know?</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                I'll pull the numbers directly from your transactions.
+                I&apos;ll pull the numbers directly from your transactions.
               </p>
             </div>
             <div className="flex flex-wrap justify-center gap-2">

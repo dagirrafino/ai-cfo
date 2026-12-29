@@ -38,7 +38,7 @@ create unique index idx_transactions_provider
 -- Required for gin_trgm_ops below
 create extension if not exists pg_trgm;
 
--- Free-text search support (PRD §6.1: search_transactions tool)
+-- Free-text search support (search_transactions tool)
 create index idx_transactions_description_trgm
   on public.transactions using gin (description gin_trgm_ops)
   where description is not null;

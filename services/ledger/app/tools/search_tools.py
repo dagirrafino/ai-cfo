@@ -6,14 +6,14 @@ The pg_trgm index on transactions.description makes ILIKE fast.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
 import structlog
 
 from app.db import acquire
-from app.models.results import SearchTransactionsResult, TransactionSummary, ToolResultBase
+from app.models.results import SearchTransactionsResult, ToolResultBase, TransactionSummary
 from app.tools.tool_registry import TOOL_REGISTRY, ToolContext, ToolDefinition
 
 log = structlog.get_logger(__name__)
@@ -92,7 +92,7 @@ async def _search_transactions(ctx: ToolContext, inp: dict[str, Any]) -> ToolRes
         for r in rows
     ]
 
-    total_amount = sum(t.amount for t in txns)
+    total_amount = sum((t.amount for t in txns), Decimal(0))
     currency = rows[0]["currency"] if rows else "USD"
 
     log.info(
@@ -103,7 +103,7 @@ async def _search_transactions(ctx: ToolContext, inp: dict[str, Any]) -> ToolRes
     )
 
     return SearchTransactionsResult(
-        computed_at=datetime.now(timezone.utc),
+        computed_at=datetime.now(UTC),
         transactions=txns,
         total_count=len(txns),
         total_amount=total_amount,

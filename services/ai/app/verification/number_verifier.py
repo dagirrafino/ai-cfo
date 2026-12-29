@@ -4,11 +4,12 @@ Every numeric token in the LLM response must be traceable to a tool result.
 If a number cannot be matched within tolerance, it is flagged as potentially
 hallucinated. The caller may choose to regenerate or surface the issue to the user.
 
-See PRD §2.3 and §6.3.
+
 """
 
 from __future__ import annotations
 
+import contextlib
 import re
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -28,10 +29,10 @@ class VerificationResult:
 # Matches currency, plain numbers, percentages. Examples:
 #   $45,231  |  45231.00  |  8.3  |  42%  |  1.2M  |  $1.2K
 _NUMBER_RE = re.compile(
-    r"\$?\s*"                          # optional currency symbol
-    r"(\d{1,3}(?:,\d{3})*|\d+)"       # integer part
-    r"(?:\.\d+)?"                      # optional decimal
-    r"\s*(?:[KkMmBb%](?!\w))?"         # optional multiplier suffix
+    r"\$?\s*"  # optional currency symbol
+    r"(\d{1,3}(?:,\d{3})*|\d+)"  # integer part
+    r"(?:\.\d+)?"  # optional decimal
+    r"\s*(?:[KkMmBb%](?!\w))?"  # optional multiplier suffix
 )
 
 
@@ -76,19 +77,16 @@ def extract_numbers_from_text(text: str) -> list[float]:
 # Number extraction (from tool results JSON)
 # ---------------------------------------------------------------------------
 
+
 def _collect_tool_numbers(obj: Any, out: set[float]) -> None:
     """Recursively walk a JSON-like object and collect all numeric values."""
     if isinstance(obj, bool):
         return
-    if isinstance(obj, (int, float)):
-        out.add(float(obj))
-    elif isinstance(obj, Decimal):
+    if isinstance(obj, (int, float, Decimal)):
         out.add(float(obj))
     elif isinstance(obj, str):
-        try:
+        with contextlib.suppress(ValueError):
             out.add(float(obj))
-        except ValueError:
-            pass
     elif isinstance(obj, dict):
         for v in obj.values():
             _collect_tool_numbers(v, out)
@@ -108,6 +106,7 @@ def extract_numbers_from_tool_results(tool_results: list[dict[str, Any]]) -> set
 # ---------------------------------------------------------------------------
 # Verification
 # ---------------------------------------------------------------------------
+
 
 def _is_grounded(value: float, tool_numbers: set[float], tolerance: float) -> bool:
     """Return True if *value* is within *tolerance* (relative) of any tool number."""
@@ -161,8 +160,6 @@ def verify_numbers_in_response(
     issues: list[str] = []
     for val in text_numbers:
         if not _is_grounded(val, tool_numbers, tolerance):
-            issues.append(
-                f"Number {val!r} in response could not be traced to any tool result."
-            )
+            issues.append(f"Number {val!r} in response could not be traced to any tool result.")
 
     return VerificationResult(ok=len(issues) == 0, issues=issues)

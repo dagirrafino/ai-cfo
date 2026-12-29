@@ -7,7 +7,7 @@ The assumptions field in the result makes this distinction clear.
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import structlog
@@ -61,7 +61,7 @@ async def compute_mrr(workspace_id: str) -> MRRResult:
 
     log.info("mrr.computed", workspace_id=workspace_id, mrr=str(mrr), has_stripe=has_stripe)
     return MRRResult(
-        computed_at=datetime.now(timezone.utc),
+        computed_at=datetime.now(UTC),
         mrr=mrr,
         arr=arr,
         as_of_date=date.today(),

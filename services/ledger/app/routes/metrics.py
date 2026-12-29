@@ -1,7 +1,7 @@
 """Metric routes — gated by the internal API key.
 
 All computation is delegated to service modules so numbers come from
-typed Python functions, not inline arithmetic (PRD §2.3).
+typed Python functions, not inline arithmetic.
 """
 
 from __future__ import annotations

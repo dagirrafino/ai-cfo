@@ -14,11 +14,8 @@ from app.db import close_pool, init_pool
 from app.logging_config import configure_logging
 from app.routes import health, ingest, metrics, tools
 
-# Register Phase 1 tool implementations (side-effect: populates TOOL_REGISTRY)
-import app.tools.expense_tools  # noqa: F401
-import app.tools.revenue_tools  # noqa: F401
-import app.tools.runway_tools   # noqa: F401
-import app.tools.search_tools   # noqa: F401
+# Importing these modules registers their tools in TOOL_REGISTRY.
+from app.tools import expense_tools, revenue_tools, runway_tools, search_tools  # noqa: F401
 
 log = structlog.get_logger(__name__)
 

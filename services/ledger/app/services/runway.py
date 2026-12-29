@@ -2,13 +2,13 @@
 
 All numbers come from SQL — no arithmetic happens in Python beyond
 unit conversion. This satisfies the "LLM never computes numbers"
-architectural rule (PRD §2.3): these functions are the typed tool
+architectural rule: these functions are the typed tool
 implementations that the AI service calls.
 """
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import structlog
@@ -50,7 +50,7 @@ async def compute_cash_balance(workspace_id: str) -> CashBalanceResult:
 
     log.info("cash_balance.computed", workspace_id=workspace_id, total=str(total))
     return CashBalanceResult(
-        computed_at=datetime.now(timezone.utc),
+        computed_at=datetime.now(UTC),
         total=total,
         by_account=by_account,
         currency=currency,
@@ -128,7 +128,7 @@ async def compute_runway(workspace_id: str, lookback_days: int = 30) -> RunwayRe
         cash_balance=str(cash_balance),
     )
     return RunwayResult(
-        computed_at=datetime.now(timezone.utc),
+        computed_at=datetime.now(UTC),
         months=float(months),
         cash_balance=cash_balance,
         monthly_burn=monthly_gross_burn,

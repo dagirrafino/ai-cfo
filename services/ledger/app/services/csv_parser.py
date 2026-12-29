@@ -27,8 +27,17 @@ log = structlog.get_logger(__name__)
 # Column alias maps
 # --------------------------------------------------------------------------
 DATE_ALIASES = {"date", "transaction date", "trans date", "txn date", "value date", "posted date"}
-DESC_ALIASES = {"description", "memo", "narrative", "details", "transaction description",
-                "transaction details", "payee", "merchant", "reference"}
+DESC_ALIASES = {
+    "description",
+    "memo",
+    "narrative",
+    "details",
+    "transaction description",
+    "transaction details",
+    "payee",
+    "merchant",
+    "reference",
+}
 AMOUNT_ALIASES = {"amount", "transaction amount", "net amount"}
 DEBIT_ALIASES = {"debit", "debit amount", "withdrawals", "withdrawal", "out", "dr"}
 CREDIT_ALIASES = {"credit", "credit amount", "deposits", "deposit", "in", "cr"}
@@ -46,9 +55,9 @@ def _match_col(columns: list[str], aliases: set[str]) -> str | None:
 class ParsedRow:
     date: date
     description: str
-    amount: Decimal          # positive = income, negative = expense
+    amount: Decimal  # positive = income, negative = expense
     currency: str = "USD"
-    raw: str = ""            # original CSV row for audit
+    raw: str = ""  # original CSV row for audit
 
 
 @dataclass
@@ -79,19 +88,31 @@ def _parse_date(value: object) -> date | None:
         return None
     s = str(value).strip()
     # Try common explicit formats first to avoid pandas inference warnings
-    for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y", "%d.%m.%Y", "%m-%d-%Y",
-                "%d-%m-%Y", "%Y%m%d", "%b %d, %Y", "%B %d, %Y"):
+    for fmt in (
+        "%Y-%m-%d",
+        "%m/%d/%Y",
+        "%d/%m/%Y",
+        "%d.%m.%Y",
+        "%m-%d-%Y",
+        "%d-%m-%Y",
+        "%Y%m%d",
+        "%b %d, %Y",
+        "%B %d, %Y",
+    ):
         try:
             from datetime import datetime
+
             return datetime.strptime(s, fmt).date()
         except ValueError:
             continue
     # Fall back to pandas inference
     try:
-        return pd.to_datetime(s, dayfirst=False).date()
+        inferred: date = pd.to_datetime(s, dayfirst=False).date()
+        return inferred
     except Exception:
         try:
-            return pd.to_datetime(s, dayfirst=True).date()
+            inferred = pd.to_datetime(s, dayfirst=True).date()
+            return inferred
         except Exception:
             return None
 
@@ -150,7 +171,7 @@ def parse_csv(content: bytes, currency: str = "USD") -> ParseResult:
         total_rows=len(df),
     )
 
-    for idx, row in df.iterrows():
+    for _, row in df.iterrows():
         raw = str(dict(row))
 
         # Parse date
@@ -181,13 +202,15 @@ def parse_csv(content: bytes, currency: str = "USD") -> ParseResult:
             result.skipped += 1
             continue
 
-        result.rows.append(ParsedRow(
-            date=txn_date,
-            description=description[:500],
-            amount=amount,
-            currency=currency,
-            raw=raw,
-        ))
+        result.rows.append(
+            ParsedRow(
+                date=txn_date,
+                description=description[:500],
+                amount=amount,
+                currency=currency,
+                raw=raw,
+            )
+        )
 
     # Compute date range
     if result.rows:

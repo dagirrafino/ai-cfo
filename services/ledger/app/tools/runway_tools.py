@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.models.results import CashBalanceResult, RunwayResult, ToolResultBase
+from app.models.results import ToolResultBase
 from app.services.runway import compute_cash_balance, compute_runway
 from app.tools.tool_registry import TOOL_REGISTRY, ToolContext, ToolDefinition
 

@@ -2,7 +2,7 @@
 
 LLM orchestration, chat chain, verification layer for AI CFO.
 
-**The rule:** this service never computes numbers. It only narrates results returned by the ledger service's typed tool functions, and verifies each numeric token in the LLM output against those results before returning to the caller. See `/PRD.md` §2.3 and §6.
+**The rule:** this service never computes numbers. It only narrates results returned by the ledger service's typed tool functions, and verifies each numeric token in the LLM output against those results before returning to the caller. See `ARCHITECTURE.md`.
 
 ## Layout
 

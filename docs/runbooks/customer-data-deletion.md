@@ -23,7 +23,7 @@ GDPR / DPA: customer requests full deletion of their data.
    - Xero: call `/connections/{tenantId}` DELETE.
    - Plaid (Phase 6): call `/item/remove`.
 
-4. Wait the soft-delete window: 30 days (PRD §11).
+4. Wait the soft-delete window: 30 days.
 
 5. Permanent delete via cascading FK chain:
    - `delete from workspaces where id = ...` cascades to integrations, accounts, transactions, conversations, messages, decisions, scenarios, alerts, csv_uploads, audit_logs.

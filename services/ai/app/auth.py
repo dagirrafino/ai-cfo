@@ -18,6 +18,4 @@ async def require_internal_key(x_internal_key: str | None = Header(default=None)
             )
         return
     if not x_internal_key or x_internal_key != expected:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid internal key"
-        )
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid internal key")

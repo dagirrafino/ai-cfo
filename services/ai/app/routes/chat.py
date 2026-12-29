@@ -74,7 +74,7 @@ async def chat(body: ChatRequestIn) -> ChatResponseOut:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Chat chain failed: {exc}",
-        )
+        ) from exc
 
     return ChatResponseOut(
         content=result.content,

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.models.results import MRRResult, ToolResultBase
+from app.models.results import ToolResultBase
 from app.services.mrr import compute_mrr
 from app.tools.tool_registry import TOOL_REGISTRY, ToolContext, ToolDefinition
 

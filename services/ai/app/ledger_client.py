@@ -54,4 +54,5 @@ async def call_tool(tool_name: str, workspace_id: str, payload: dict[str, Any]) 
         json={"workspace_id": workspace_id, **payload},
     )
     response.raise_for_status()
-    return response.json()
+    result: dict[str, Any] = response.json()
+    return result

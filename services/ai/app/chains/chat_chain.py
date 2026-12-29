@@ -9,7 +9,7 @@ Agentic loop:
   6. Build citations.
   7. Return ChatResponse.
 
-PRD rule §2.3: the LLM never produces numbers — it always calls a tool first.
+Core rule: the LLM never produces numbers — it always calls a tool first.
 The verifier enforces this.
 """
 
@@ -39,9 +39,10 @@ _SYSTEM_TEMPLATE = (Path(__file__).parent.parent / "prompts" / "system_prompt.md
 # Request / Response types
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class MessageItem:
-    role: str          # 'user' | 'assistant'
+    role: str  # 'user' | 'assistant'
     content: str
 
 
@@ -76,10 +77,10 @@ class ChatResponse:
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _build_system_prompt(workspace: WorkspaceInfo) -> str:
     return (
-        _SYSTEM_TEMPLATE
-        .replace("{{workspace_name}}", workspace.name)
+        _SYSTEM_TEMPLATE.replace("{{workspace_name}}", workspace.name)
         .replace("{{vertical}}", workspace.vertical or "technology")
         .replace("{{founder_name}}", workspace.founder_name or "Founder")
         .replace("{{location}}", "")
@@ -104,7 +105,8 @@ async def _get_tool_definitions() -> list[dict[str, Any]]:
     try:
         resp = await get_client().get("/internal/ledger/tools")
         resp.raise_for_status()
-        return resp.json().get("tools", [])
+        tools: list[dict[str, Any]] = resp.json().get("tools", [])
+        return tools
     except Exception as exc:
         log.warning("chat_chain.tools_fetch_failed", error=str(exc))
         return []
@@ -113,6 +115,7 @@ async def _get_tool_definitions() -> list[dict[str, Any]]:
 # ---------------------------------------------------------------------------
 # Main chain
 # ---------------------------------------------------------------------------
+
 
 async def run_chat(req: ChatRequest) -> ChatResponse:
     """Run the agentic chat loop and return the final response."""
@@ -168,16 +171,14 @@ async def run_chat(req: ChatRequest) -> ChatResponse:
         if response.stop_reason == "end_turn":
             # Final response
             text = " ".join(
-                block.text
-                for block in response.content
-                if hasattr(block, "text")
+                block.text for block in response.content if hasattr(block, "text")
             ).strip()
             break
 
         if response.stop_reason == "tool_use":
             tool_use_blocks = [b for b in response.content if b.type == "tool_use"]
             # Append assistant message (with tool_use blocks) to history
-            messages.append({"role": "assistant", "content": response.content})  # type: ignore[arg-type]
+            messages.append({"role": "assistant", "content": response.content})
 
             # Execute each requested tool
             tool_result_contents: list[dict[str, Any]] = []
@@ -212,14 +213,11 @@ async def run_chat(req: ChatRequest) -> ChatResponse:
                 )
 
             # Feed tool results back in
-            messages.append({"role": "user", "content": tool_result_contents})  # type: ignore[arg-type]
+            messages.append({"role": "user", "content": tool_result_contents})
 
         else:
             # Unexpected stop reason
-            text = " ".join(
-                getattr(block, "text", "")
-                for block in response.content
-            ).strip()
+            text = " ".join(getattr(block, "text", "") for block in response.content).strip()
             log.warning("chat_chain.unexpected_stop", stop_reason=response.stop_reason)
             break
     else:

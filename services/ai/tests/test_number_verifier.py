@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from app.verification.number_verifier import (
     VerificationResult,
     extract_numbers_from_text,
@@ -11,10 +9,10 @@ from app.verification.number_verifier import (
     verify_numbers_in_response,
 )
 
-
 # ---------------------------------------------------------------------------
 # extract_numbers_from_text
 # ---------------------------------------------------------------------------
+
 
 class TestExtractFromText:
     def test_plain_integer(self) -> None:
@@ -48,6 +46,7 @@ class TestExtractFromText:
 # ---------------------------------------------------------------------------
 # extract_numbers_from_tool_results
 # ---------------------------------------------------------------------------
+
 
 class TestExtractFromToolResults:
     def test_flat_dict(self) -> None:
@@ -83,6 +82,7 @@ class TestExtractFromToolResults:
 # verify_numbers_in_response
 # ---------------------------------------------------------------------------
 
+
 class TestVerifyNumbers:
     def _tool_result(self, **kwargs: object) -> list[dict]:
         return [{"result": kwargs}]
@@ -115,24 +115,18 @@ class TestVerifyNumbers:
     def test_small_numbers_ignored(self) -> None:
         # 1, 2, 3 are too common to be diagnostic
         tool_results = self._tool_result(months=8.3)
-        result = verify_numbers_in_response(
-            "I found 2 accounts with 1 issue.", tool_results
-        )
+        result = verify_numbers_in_response("I found 2 accounts with 1 issue.", tool_results)
         assert result.ok is True
 
     def test_percentage_grounded(self) -> None:
         # LLM says "42%" and tool returns 42.0 (or 0.42)
         tool_results = self._tool_result(margin=42.0)
-        result = verify_numbers_in_response(
-            "Your net margin is 42% this month.", tool_results
-        )
+        result = verify_numbers_in_response("Your net margin is 42% this month.", tool_results)
         assert result.ok is True
 
     def test_currency_grounded(self) -> None:
         tool_results = self._tool_result(total=45231.0)
-        result = verify_numbers_in_response(
-            "Cash balance is $45,231.", tool_results
-        )
+        result = verify_numbers_in_response("Cash balance is $45,231.", tool_results)
         assert result.ok is True
 
     def test_returns_verification_result_type(self) -> None:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import structlog
@@ -46,7 +46,7 @@ async def compute_burn_rate(workspace_id: str, period_days: int = 30) -> BurnRat
         net_burn=str(row["net_burn"]),
     )
     return BurnRateResult(
-        computed_at=datetime.now(timezone.utc),
+        computed_at=datetime.now(UTC),
         net_burn=Decimal(str(row["net_burn"])),
         gross_burn=Decimal(str(row["gross_burn"])),
         period_days=period_days,

@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     model_cheap: str = Field(default="claude-haiku-3-5")
     embeddings_model: str = Field(default="text-embedding-3-small")
 
-    # Verification tolerances (PRD §6.3)
+    # Verification tolerances
     number_match_tolerance: float = Field(default=0.01)
 
 

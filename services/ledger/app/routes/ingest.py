@@ -13,7 +13,6 @@ Returns a JSON summary of what was imported.
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
 
 import structlog
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
@@ -183,7 +182,7 @@ async def ingest_csv(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Import failed: {exc}",
-        )
+        ) from exc
 
     log.info(
         "ingest.csv.done",

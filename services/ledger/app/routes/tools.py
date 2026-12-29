@@ -49,16 +49,16 @@ async def run_tool(
 
     try:
         result = await execute_tool(tool_name, ctx, input_data)
-    except KeyError:
+    except KeyError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Unknown tool: {tool_name!r}. Available: {list(get_tool_definitions())}",
-        )
+            detail=f"Unknown tool: {tool_name!r}. Available: {[t['name'] for t in get_tool_definitions()]}",
+        ) from exc
     except Exception as exc:
         log.error("tool.execute.error", tool=tool_name, error=str(exc))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Tool execution failed: {exc}",
-        )
+        ) from exc
 
     return {"tool_name": tool_name, "result": result.model_dump(mode="json")}

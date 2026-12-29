@@ -1,12 +1,12 @@
 # Architecture
 
-This document is the technical companion to `PRD.md`. Read it once, refer back when working in any service.
+How the pieces fit together, and why.
 
 ## The principle that matters
 
 **The LLM never computes numbers.** Every numeric value rendered by the AI flows through one of the typed Python tool functions exposed by the ledger service. The verification layer in the AI service extracts every numeric token from the model's output and confirms it appears in the collected tool results before returning anything to the user.
 
-This is non-negotiable (PRD §2.3). Hallucinated runway numbers can bankrupt customers; one viral story about that ends the company.
+This is non-negotiable. Hallucinated runway numbers can bankrupt customers; one viral story about that ends the company.
 
 ## Logical view
 
@@ -81,7 +81,7 @@ Defined in `services/ledger/app/tools/`. Each tool:
 - Includes `source_transaction_ids` for citations
 - Has a JSON Schema definition exposed to the Anthropic API
 
-Phase 1 lands the first ~10 tools; Phase 2 expands to the ~25 listed in PRD §6.1.
+Phase 1 lands the first ~10 tools; Phase 2 expands to the ~25 planned.
 
 ## RLS pattern
 
@@ -108,7 +108,7 @@ Defined in `apps/web/lib/inngest/functions/` and exposed via `apps/web/app/api/w
 
 ## Error budget
 
-PRD §11 sets 99.5% uptime for MVP. The verification layer must fail safely: if a number cannot be grounded, the user sees a fallback message, never a wrong number. This is the single most important reliability invariant in the product.
+The uptime target is 99.5%. The verification layer must fail safely: if a number cannot be grounded, the user sees a fallback message, never a wrong number. This is the single most important reliability invariant in the product.
 
 ## Observability
 
