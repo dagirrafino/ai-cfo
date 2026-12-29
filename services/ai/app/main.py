@@ -35,7 +35,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="AI CFO — AI",
+    title="AI CFO - AI",
     description="LLM orchestration, chat chain, verification layer.",
     version=__version__,
     lifespan=lifespan,

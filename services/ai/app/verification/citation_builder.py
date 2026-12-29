@@ -1,4 +1,4 @@
-"""Citation builder — turns tool results into UI-renderable Citation objects.
+"""Citation builder: turns tool results into UI-renderable Citation objects.
 
 A Citation identifies the source of a number so the UI can show a tooltip or
 link back to the transactions that produced it.

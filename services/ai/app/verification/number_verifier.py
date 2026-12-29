@@ -1,16 +1,15 @@
-"""Number verifier — Phase 2 implementation.
+"""Check that every number in an answer can be traced to a source.
 
-Every numeric token in the LLM response must be traceable to a tool result.
-If a number cannot be matched within tolerance, it is flagged as potentially
-hallucinated. The caller may choose to regenerate or surface the issue to the user.
-
-
+A number is accepted when it matches a tool result within tolerance, or when it
+was already part of the conversation (the question, earlier messages, or the
+arguments a tool was called with). Everything else is reported as an issue.
 """
 
 from __future__ import annotations
 
 import contextlib
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
@@ -22,9 +21,7 @@ class VerificationResult:
     issues: list[str] = field(default_factory=list)
 
 
-# ---------------------------------------------------------------------------
 # Number extraction (from LLM text)
-# ---------------------------------------------------------------------------
 
 # Matches currency, plain numbers, percentages. Examples:
 #   $45,231  |  45231.00  |  8.3  |  42%  |  1.2M  |  $1.2K
@@ -73,9 +70,7 @@ def extract_numbers_from_text(text: str) -> list[float]:
     return result
 
 
-# ---------------------------------------------------------------------------
 # Number extraction (from tool results JSON)
-# ---------------------------------------------------------------------------
 
 
 def _collect_tool_numbers(obj: Any, out: set[float]) -> None:
@@ -88,8 +83,12 @@ def _collect_tool_numbers(obj: Any, out: set[float]) -> None:
         with contextlib.suppress(ValueError):
             out.add(float(obj))
     elif isinstance(obj, dict):
-        for v in obj.values():
+        for key, v in obj.items():
             _collect_tool_numbers(v, out)
+            if key == "assumptions" and isinstance(v, list):
+                # Prose such as "Burn averaged over last 30 days".
+                for note in v:
+                    out.update(extract_numbers_from_text(str(note)))
     elif isinstance(obj, list):
         for item in obj:
             _collect_tool_numbers(item, out)
@@ -103,15 +102,12 @@ def extract_numbers_from_tool_results(tool_results: list[dict[str, Any]]) -> set
     return numbers
 
 
-# ---------------------------------------------------------------------------
 # Verification
-# ---------------------------------------------------------------------------
 
 
 def _is_grounded(value: float, tool_numbers: set[float], tolerance: float) -> bool:
     """Return True if *value* is within *tolerance* (relative) of any tool number."""
-    # Skip trivially small numbers (0, 1, 2, 10, 100, etc.) — these appear
-    # everywhere and aren't diagnostic
+    # Counts such as "2 accounts" are too common to check.
     if abs(value) < 3:
         return True
 
@@ -122,7 +118,7 @@ def _is_grounded(value: float, tool_numbers: set[float], tolerance: float) -> bo
         else:
             if abs(value - tool_val) / abs(tool_val) <= tolerance:
                 return True
-            # Also check percentage representation (e.g. 42% ↔ 0.42)
+            # Also check percentage representation (42% is the same as 0.42)
             if abs(value - tool_val * 100) / max(abs(tool_val * 100), 1) <= tolerance:
                 return True
             if abs(value * 100 - tool_val) / max(abs(tool_val), 1) <= tolerance:
@@ -134,32 +130,32 @@ def verify_numbers_in_response(
     text: str,
     tool_results: list[dict[str, Any]],
     tolerance: float = 0.02,
+    context: Iterable[str] = (),
 ) -> VerificationResult:
-    """Check that every significant number in *text* appears in *tool_results*.
+    """Check that every significant number in *text* has a source.
 
     Parameters
-    ----------
     text:
         The LLM-generated response text to verify.
     tool_results:
         List of tool result dicts (JSON-serialisable form of ToolResultBase).
     tolerance:
         Maximum relative difference to consider two numbers the same (2% default).
+    context:
+        Conversation text whose numbers may be repeated in the answer.
 
     Returns
     -------
     VerificationResult with ok=True if all numbers are grounded.
     """
-    if not tool_results:
-        # No tools were called — can't verify anything. Trust the model for now.
-        return VerificationResult(ok=True, issues=["No tool results to verify against."])
-
     text_numbers = extract_numbers_from_text(text)
-    tool_numbers = extract_numbers_from_tool_results(tool_results)
+    known_numbers = extract_numbers_from_tool_results(tool_results)
+    for source in context:
+        known_numbers.update(extract_numbers_from_text(source))
 
     issues: list[str] = []
     for val in text_numbers:
-        if not _is_grounded(val, tool_numbers, tolerance):
-            issues.append(f"Number {val!r} in response could not be traced to any tool result.")
+        if not _is_grounded(val, known_numbers, tolerance):
+            issues.append(f"Number {val!r} in response could not be traced to a source.")
 
     return VerificationResult(ok=len(issues) == 0, issues=issues)

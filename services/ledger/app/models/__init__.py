@@ -1,4 +1,4 @@
-"""Pydantic models — tool result shapes shared with the AI service."""
+"""Pydantic models: tool result shapes shared with the AI service."""
 
 from app.models.results import (
     BurnRateResult,

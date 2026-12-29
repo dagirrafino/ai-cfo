@@ -1,4 +1,4 @@
-"""Unit tests for the number verifier — pure Python, no network required."""
+"""Unit tests for the number verifier: pure Python, no network required."""
 
 from __future__ import annotations
 
@@ -9,9 +9,7 @@ from app.verification.number_verifier import (
     verify_numbers_in_response,
 )
 
-# ---------------------------------------------------------------------------
 # extract_numbers_from_text
-# ---------------------------------------------------------------------------
 
 
 class TestExtractFromText:
@@ -27,7 +25,7 @@ class TestExtractFromText:
         assert 8.3 in nums
 
     def test_percentage(self) -> None:
-        # % suffix normalises to decimal (42% → 0.42)
+        # % suffix normalises to decimal (42% -> 0.42)
         nums = extract_numbers_from_text("Net margin is 42%.")
         assert any(abs(n - 0.42) < 0.001 for n in nums)
 
@@ -43,9 +41,7 @@ class TestExtractFromText:
         assert 1_234_567.0 in nums
 
 
-# ---------------------------------------------------------------------------
 # extract_numbers_from_tool_results
-# ---------------------------------------------------------------------------
 
 
 class TestExtractFromToolResults:
@@ -78,9 +74,7 @@ class TestExtractFromToolResults:
         assert 5.0 in nums
 
 
-# ---------------------------------------------------------------------------
 # verify_numbers_in_response
-# ---------------------------------------------------------------------------
 
 
 class TestVerifyNumbers:
@@ -93,7 +87,7 @@ class TestVerifyNumbers:
         assert result.ok is True
         assert result.issues == []
 
-    def test_hallucinated_number_fails(self) -> None:
+    def test_unknown_number_fails(self) -> None:
         tool_results = self._tool_result(months=8.3)
         result = verify_numbers_in_response(
             "Your runway is 99.9 months.", tool_results, tolerance=0.02
@@ -102,15 +96,31 @@ class TestVerifyNumbers:
         assert len(result.issues) > 0
 
     def test_within_tolerance_passes(self) -> None:
-        # 8.3 vs 8.28 — within 2% tolerance
+        # 8.3 vs 8.28 - within 2% tolerance
         tool_results = self._tool_result(months=8.28)
         result = verify_numbers_in_response("Runway: 8.3 months.", tool_results, tolerance=0.02)
         assert result.ok is True
 
-    def test_no_tool_results_passes(self) -> None:
-        # No tools called — can't verify, trust the model
+    def test_text_without_numbers_needs_no_tools(self) -> None:
         result = verify_numbers_in_response("Hello, how are you?", [])
         assert result.ok is True
+
+    def test_number_without_any_tool_call_fails(self) -> None:
+        result = verify_numbers_in_response("Your runway is 9 months.", [])
+        assert result.ok is False
+
+    def test_numbers_from_the_conversation_pass(self) -> None:
+        result = verify_numbers_in_response(
+            "A hire at $5,000 a month is possible.", [], context=["Can I pay someone $5k?"]
+        )
+        assert result.ok is True
+
+    def test_numbers_in_tool_assumptions_pass(self) -> None:
+        tool_results = self._tool_result(
+            months=8.3, assumptions=["Burn averaged over last 30 days."]
+        )
+        text = "Your runway is 8.3 months, based on the last 30 days."
+        assert verify_numbers_in_response(text, tool_results).ok is True
 
     def test_small_numbers_ignored(self) -> None:
         # 1, 2, 3 are too common to be diagnostic

@@ -1,7 +1,7 @@
-"""Tool execution endpoint — used by the AI service.
+"""Tool execution endpoint: used by the AI service.
 
-GET  /internal/ledger/tools           — list registered tool definitions
-POST /internal/ledger/tools/{name}    — execute a named tool
+GET  /internal/ledger/tools           - list registered tool definitions
+POST /internal/ledger/tools/{name}    - execute a named tool
 """
 
 from __future__ import annotations

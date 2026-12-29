@@ -39,7 +39,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="AI CFO — Ledger",
+    title="AI CFO - Ledger",
     description="Deterministic financial computations and LLM tool functions.",
     version=__version__,
     lifespan=lifespan,

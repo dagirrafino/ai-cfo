@@ -1,4 +1,4 @@
-"""Transaction search tool — lets the AI look up specific transactions.
+"""Transaction search tool: lets the AI look up specific transactions.
 
 Registered as ``search_transactions`` in TOOL_REGISTRY.
 The pg_trgm index on transactions.description makes ILIKE fast.

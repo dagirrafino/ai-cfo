@@ -1,4 +1,4 @@
-"""Health check — no auth."""
+"""Health check: no auth."""
 
 from __future__ import annotations
 

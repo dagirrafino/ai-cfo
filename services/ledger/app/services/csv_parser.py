@@ -3,7 +3,7 @@
 Accepts a raw CSV bytes payload and returns normalised transaction rows
 ready for DB insertion. Handles the most common bank export formats:
 
-  Format A: Date, Description, Amount          (signed — negative = expense)
+  Format A: Date, Description, Amount          (signed - negative = expense)
   Format B: Date, Description, Debit, Credit   (separate debit/credit cols)
   Format C: Date, Description, Debit, Credit, Balance
 
@@ -23,9 +23,7 @@ import structlog
 
 log = structlog.get_logger(__name__)
 
-# --------------------------------------------------------------------------
 # Column alias maps
-# --------------------------------------------------------------------------
 DATE_ALIASES = {"date", "transaction date", "trans date", "txn date", "value date", "posted date"}
 DESC_ALIASES = {
     "description",
@@ -141,7 +139,7 @@ def parse_csv(content: bytes, currency: str = "USD") -> ParseResult:
             continue
 
     if df is None or df.empty:
-        result.errors.append("Could not parse CSV — check file format.")
+        result.errors.append("Could not parse CSV - check file format.")
         return result
 
     # Strip whitespace from column names

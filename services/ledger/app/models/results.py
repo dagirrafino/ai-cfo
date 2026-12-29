@@ -1,7 +1,7 @@
 """Tool result shapes.
 
 Every ledger tool function returns one of these models. The verification layer
-in the AI service relies on the structural contract — particularly
+in the AI service relies on the structural contract - particularly
 ``source_transaction_ids`` for clickable citations and ``assumptions`` for
 narrative honesty.
 """

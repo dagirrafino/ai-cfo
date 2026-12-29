@@ -1,4 +1,4 @@
-"""Structlog configuration — JSON logs in prod, pretty in dev."""
+"""Structlog configuration: JSON logs in prod, pretty in dev."""
 
 from __future__ import annotations
 

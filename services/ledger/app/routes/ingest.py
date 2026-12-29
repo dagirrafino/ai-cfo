@@ -87,7 +87,7 @@ async def ingest_csv(
                 upload_id,
             )
 
-            # Bulk insert — skip duplicates via conflict on provider_transaction_id
+            # Bulk insert - skip duplicates via conflict on provider_transaction_id
             # CSV rows don't have provider IDs so we use a deterministic hash:
             # (account_id, date, description, amount) as the dedup key.
             for row in result.rows:

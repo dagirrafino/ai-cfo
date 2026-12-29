@@ -1,4 +1,4 @@
-"""Internal API key auth — same shape as the ledger service."""
+"""Internal API key auth: same shape as the ledger service."""
 
 from __future__ import annotations
 

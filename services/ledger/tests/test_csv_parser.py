@@ -1,4 +1,4 @@
-"""Unit tests for the CSV parser — no DB or network required."""
+"""Unit tests for the CSV parser: no DB or network required."""
 
 from __future__ import annotations
 
@@ -7,18 +7,14 @@ from textwrap import dedent
 
 from app.services.csv_parser import ParseResult, parse_csv
 
-# ---------------------------------------------------------------------------
 # Helpers
-# ---------------------------------------------------------------------------
 
 
 def csv(text: str) -> bytes:
     return dedent(text).strip().encode()
 
 
-# ---------------------------------------------------------------------------
 # Format A: Date, Description, Amount  (signed)
-# ---------------------------------------------------------------------------
 
 
 class TestFormatA:
@@ -36,7 +32,7 @@ class TestFormatA:
         assert result.rows[2].amount == Decimal("-82.30")
 
     def test_currency_symbols_stripped(self) -> None:
-        # Note: comma-formatted numbers must be quoted in CSV — real bank exports do this.
+        # Note: comma-formatted numbers must be quoted in CSV - real bank exports do this.
         data = b'Date,Description,Amount\n2024-02-01,Payment,"$1,234.56"\n2024-02-02,Fee,\xe2\x82\xac-50.00\n'
         result = parse_csv(data, currency="USD")
         assert len(result.rows) == 2
@@ -91,9 +87,7 @@ class TestFormatA:
         assert len(result.rows[0].description) == 500
 
 
-# ---------------------------------------------------------------------------
 # Format B: Date, Description, Debit, Credit  (separate columns)
-# ---------------------------------------------------------------------------
 
 
 class TestFormatB:
@@ -106,8 +100,8 @@ class TestFormatB:
         """)
         result = parse_csv(data)
         assert len(result.rows) == 3
-        assert result.rows[0].amount == Decimal("-45.20")  # debit → negative
-        assert result.rows[1].amount == Decimal("5000.00")  # credit → positive
+        assert result.rows[0].amount == Decimal("-45.20")  # debit -> negative
+        assert result.rows[1].amount == Decimal("5000.00")  # credit -> positive
         assert result.rows[2].amount == Decimal("-1200.00")
 
     def test_withdrawal_deposit_aliases(self) -> None:
@@ -131,9 +125,7 @@ class TestFormatB:
         assert result.rows[1].amount == Decimal("300.00")
 
 
-# ---------------------------------------------------------------------------
 # Format C: Date, Description, Debit, Credit, Balance
-# ---------------------------------------------------------------------------
 
 
 class TestFormatC:
@@ -150,9 +142,7 @@ class TestFormatC:
         assert result.rows[1].amount == Decimal("50.00")
 
 
-# ---------------------------------------------------------------------------
 # Separator detection
-# ---------------------------------------------------------------------------
 
 
 class TestSeparators:
@@ -172,9 +162,7 @@ class TestSeparators:
         assert result.rows[0].amount == Decimal("-12.00")
 
 
-# ---------------------------------------------------------------------------
 # Date parsing
-# ---------------------------------------------------------------------------
 
 
 class TestDateParsing:
@@ -210,9 +198,7 @@ class TestDateParsing:
         assert len(result.rows) == 1
 
 
-# ---------------------------------------------------------------------------
 # Edge cases
-# ---------------------------------------------------------------------------
 
 
 class TestEdgeCases:
@@ -270,7 +256,7 @@ class TestEdgeCases:
             01/18/2024,01/19/2024,STARBUCKS #1234,Food & Drink,Sale,-6.75,
         """)
         result = parse_csv(data)
-        # Amount column matched → 3 rows
+        # Amount column matched -> 3 rows
         assert len(result.rows) == 3
         amounts = {r.description: r.amount for r in result.rows}
         assert amounts.get("DIRECT DEPOSIT") == Decimal("3500.00")

@@ -1,4 +1,4 @@
-"""Health check endpoint — public, no auth."""
+"""Health check endpoint: public, no auth."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ router = APIRouter()
 
 @router.get("/health", tags=["health"])
 async def health() -> dict[str, object]:
-    """Liveness check — returns 200 if the process is up.
+    """Liveness check: returns 200 if the process is up.
 
     Does NOT verify the database connection (that runs in /readiness).
     """
@@ -32,7 +32,7 @@ async def health() -> dict[str, object]:
 
 @router.get("/readiness", tags=["health"])
 async def readiness() -> dict[str, object]:
-    """Readiness check — verifies the database connection is live."""
+    """Readiness check: verifies the database connection is live."""
 
     async with pool().acquire() as conn:
         result = await conn.fetchval("select 1")

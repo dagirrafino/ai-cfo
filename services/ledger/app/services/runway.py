@@ -1,6 +1,6 @@
 """Cash balance and runway computation.
 
-All numbers come from SQL — no arithmetic happens in Python beyond
+All numbers come from SQL - no arithmetic happens in Python beyond
 unit conversion. This satisfies the "LLM never computes numbers"
 architectural rule: these functions are the typed tool
 implementations that the AI service calls.
@@ -107,7 +107,7 @@ async def compute_runway(workspace_id: str, lookback_days: int = 30) -> RunwayRe
     monthly_gross_burn = gross_burn_period * Decimal("30") / Decimal(str(lookback_days))
 
     if monthly_burn <= 0:
-        # Cash-flow positive — runway is technically infinite; return a sentinel
+        # Cash-flow positive - runway is technically infinite; return a sentinel
         months = Decimal("999")
         assumptions = [
             f"Net inflows exceed outflows over the last {lookback_days} days.",

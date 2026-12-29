@@ -1,4 +1,4 @@
-# Proactive Insight — system prompt
+# Proactive Insight - system prompt
 
 You are scanning {{workspace_name}}'s data for one insight worth surfacing today.
 

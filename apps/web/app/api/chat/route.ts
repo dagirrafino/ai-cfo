@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = supabase as any;
 
-  // ── Get or create conversation ───────────────────────────────────────────
+  // Get or create conversation
   let convId = conversation_id;
 
   if (!convId) {
@@ -78,29 +78,29 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Failed to create conversation' }, { status: 500 });
   }
 
-  // ── Persist user message ─────────────────────────────────────────────────
+  // Persist user message
   await db.from('messages').insert({
     conversation_id: convId,
     role: 'user',
     content: message,
   });
 
-  // ── Load recent history for context ─────────────────────────────────────
+  // Load recent history for context
   const { data: historyRows } = await db
     .from('messages')
     .select('id, role, content, citations, created_at')
     .eq('conversation_id', convId)
-    .order('created_at', { ascending: true })
-    .limit(20);
+    .order('created_at', { ascending: false })
+    .limit(21);
 
-  const history = (historyRows as MessageRow[] ?? [])
+  const history = ((historyRows ?? []) as MessageRow[])
+    // Newest first: drop the message inserted above, which is sent separately.
+    .slice(1)
+    .reverse()
     .filter((m) => m.role === 'user' || m.role === 'assistant')
-    // Exclude the message we just inserted (last row) — the AI service
-    // receives it as the top-level `message` field, not in history
-    .slice(0, -1)
     .map((m) => ({ role: m.role, content: m.content }));
 
-  // ── Call AI service ──────────────────────────────────────────────────────
+  // Call AI service
   const aiUrl = serverEnv.AI_SERVICE_URL;
   const apiKey = serverEnv.INTERNAL_API_KEY;
 
@@ -130,7 +130,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error:
-          'AI service is not running. Start it with: cd services/ai && uvicorn app.main:app --port 8002',
+          'The chat is not available right now. Please try again later.',
       },
       { status: 503 },
     );
@@ -153,7 +153,7 @@ export async function POST(request: NextRequest) {
     error: string | null;
   };
 
-  // ── Persist assistant response ───────────────────────────────────────────
+  // Persist assistant response
   await db.from('messages').insert({
     conversation_id: convId,
     role: 'assistant',
@@ -175,7 +175,7 @@ export async function POST(request: NextRequest) {
   });
 }
 
-// ── GET /api/chat?conversation_id=xxx ── load history ────────────────────────
+// GET /api/chat?conversation_id=xxx, load history
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const {

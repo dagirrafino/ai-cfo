@@ -1,4 +1,4 @@
-"""Tool registry — typed Python functions that the LLM may call.
+"""Tool registry: typed Python functions that the LLM may call.
 
 The AI service receives tool definitions from ``TOOL_REGISTRY`` and dispatches
 ``execute_tool`` for each tool call. Numbers in any AI response must trace back

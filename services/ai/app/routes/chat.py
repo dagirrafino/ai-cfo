@@ -1,4 +1,4 @@
-"""Chat orchestration endpoint — Phase 2 real implementation."""
+"""Chat endpoint."""
 
 from __future__ import annotations
 
@@ -90,7 +90,7 @@ async def chat(body: ChatRequestIn) -> ChatResponseOut:
 async def digest(workspace_id: str) -> dict[str, object]:
     raise HTTPException(
         status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Weekly digest lands in Phase 3",
+        detail="The weekly digest is not implemented yet",
     )
 
 
@@ -98,5 +98,5 @@ async def digest(workspace_id: str) -> dict[str, object]:
 async def insights(workspace_id: str) -> dict[str, object]:
     raise HTTPException(
         status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Proactive insights land in Phase 3",
+        detail="Insights are not implemented yet",
     )

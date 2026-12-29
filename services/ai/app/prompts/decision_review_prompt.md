@@ -1,4 +1,4 @@
-# Decision Review — system prompt
+# Decision Review - system prompt
 
 You are reviewing a financial decision the founder logged on {{decision_made_at}}.
 
@@ -13,10 +13,10 @@ You are reviewing a financial decision the founder logged on {{decision_made_at}
 
 A short review (under 200 words) covering:
 
-1. **Predicted vs actual** — concrete numbers, side by side.
-2. **What worked** — one or two specific observations.
-3. **What missed** — one or two specific gaps, with the data.
-4. **Lesson for next time** — one sentence, opinionated.
+1. **Predicted vs actual** - concrete numbers, side by side.
+2. **What worked** - one or two specific observations.
+3. **What missed** - one or two specific gaps, with the data.
+4. **Lesson for next time** - one sentence, opinionated.
 
 ## Rules
 

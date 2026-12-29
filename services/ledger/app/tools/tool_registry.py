@@ -1,11 +1,9 @@
-"""Tool registry — the LLM's vocabulary.
+"""Registry of the functions the model may call.
 
 A tool is:
 - A typed Python coroutine that takes a ``ToolContext`` plus structured input
 - Returns a ``ToolResultBase`` subclass with ``source_transaction_ids``
 - Has a JSON-Schema-compatible input definition for the Anthropic API
-
-Phase 0 keeps the registry empty so we have a clean home for Phase 1+ wiring.
 """
 
 from __future__ import annotations
@@ -34,7 +32,7 @@ class ToolContext:
 ToolHandler = Callable[[ToolContext, dict[str, Any]], Awaitable[ToolResultBase]]
 
 
-# Map tool name -> (definition, handler). Populated in Phase 1+.
+# Map tool name -> (definition, handler). Filled when a tool module is imported.
 TOOL_REGISTRY: dict[str, tuple[ToolDefinition, ToolHandler]] = {}
 
 
@@ -49,7 +47,7 @@ async def execute_tool(
 ) -> ToolResultBase:
     """Execute a registered tool and return its result.
 
-    Raises ``KeyError`` if the tool name is unknown — the LLM should never
+    Raises ``KeyError`` if the tool name is unknown - the LLM should never
     invoke an unregistered tool, so this is a hard error rather than a
     silently-handled edge case.
     """

@@ -1,4 +1,4 @@
-"""Internal API key auth — gates calls from the Next.js app and AI service."""
+"""Internal API key auth: gates calls from the Next.js app and AI service."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ async def require_internal_key(x_internal_key: str | None = Header(default=None)
     settings = get_settings()
     expected = settings.internal_api_key
     if not expected:
-        # Permissive in dev — log noisily so it's not silently insecure in prod.
+        # Permissive in dev - log noisily so it's not silently insecure in prod.
         if settings.environment == "production":
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

@@ -12,9 +12,7 @@ from app.models.results import ToolResultBase
 from app.services.runway import compute_cash_balance, compute_runway
 from app.tools.tool_registry import TOOL_REGISTRY, ToolContext, ToolDefinition
 
-# ----------------------------------------------------------------
 # get_runway
-# ----------------------------------------------------------------
 _GET_RUNWAY_DEF: ToolDefinition = {
     "name": "get_runway",
     "description": (
@@ -41,9 +39,7 @@ async def _get_runway(ctx: ToolContext, inp: dict[str, Any]) -> ToolResultBase:
 
 TOOL_REGISTRY["get_runway"] = (_GET_RUNWAY_DEF, _get_runway)
 
-# ----------------------------------------------------------------
 # get_cash_balance
-# ----------------------------------------------------------------
 _GET_CASH_BALANCE_DEF: ToolDefinition = {
     "name": "get_cash_balance",
     "description": (

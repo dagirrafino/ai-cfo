@@ -1,4 +1,4 @@
-"""Metric routes — gated by the internal API key.
+"""Metric routes: gated by the internal API key.
 
 All computation is delegated to service modules so numbers come from
 typed Python functions, not inline arithmetic.

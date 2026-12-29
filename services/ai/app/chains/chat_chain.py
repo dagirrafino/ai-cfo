@@ -1,16 +1,7 @@
-"""AI CFO chat chain.
+"""Chat loop: let the model call ledger tools, then verify its answer.
 
-Agentic loop:
-  1. Build system prompt from workspace context.
-  2. Send conversation history + user message to Claude with tool definitions.
-  3. Execute any tool_use blocks via the ledger service.
-  4. Repeat until stop_reason == "end_turn" (max MAX_TOOL_ROUNDS rounds).
-  5. Verify all numbers in the final response against tool results.
-  6. Build citations.
-  7. Return ChatResponse.
-
-Core rule: the LLM never produces numbers — it always calls a tool first.
-The verifier enforces this.
+The model never produces a number of its own. If the final answer contains one
+that cannot be traced to a source, the user gets a fallback message instead.
 """
 
 from __future__ import annotations
@@ -32,12 +23,15 @@ log = structlog.get_logger(__name__)
 
 MAX_TOOL_ROUNDS = 5  # prevent runaway loops
 
+UNVERIFIED_ANSWER = (
+    "I couldn't trace every number in my answer back to your data, so I'm not showing it. "
+    "Please try rephrasing the question."
+)
+
 _SYSTEM_TEMPLATE = (Path(__file__).parent.parent / "prompts" / "system_prompt.md").read_text()
 
 
-# ---------------------------------------------------------------------------
 # Request / Response types
-# ---------------------------------------------------------------------------
 
 
 @dataclass
@@ -73,9 +67,7 @@ class ChatResponse:
     error: str | None = None
 
 
-# ---------------------------------------------------------------------------
 # Helpers
-# ---------------------------------------------------------------------------
 
 
 def _build_system_prompt(workspace: WorkspaceInfo) -> str:
@@ -112,9 +104,7 @@ async def _get_tool_definitions() -> list[dict[str, Any]]:
         return []
 
 
-# ---------------------------------------------------------------------------
 # Main chain
-# ---------------------------------------------------------------------------
 
 
 async def run_chat(req: ChatRequest) -> ChatResponse:
@@ -125,7 +115,7 @@ async def run_chat(req: ChatRequest) -> ChatResponse:
     if not settings.anthropic_api_key:
         return ChatResponse(
             content=(
-                "The AI service is not yet configured — ANTHROPIC_API_KEY is missing. "
+                "The AI service is not yet configured - ANTHROPIC_API_KEY is missing. "
                 "Add it to the AI service environment and restart."
             ),
             error="ANTHROPIC_API_KEY not set",
@@ -140,6 +130,7 @@ async def run_chat(req: ChatRequest) -> ChatResponse:
     tool_definitions = await _get_tool_definitions()
     tool_results_collected: list[dict[str, Any]] = []
     tool_names_called: list[str] = []
+    tool_inputs_used: list[str] = []
 
     log.info(
         "chat_chain.start",
@@ -148,11 +139,11 @@ async def run_chat(req: ChatRequest) -> ChatResponse:
         history_len=len(req.history),
     )
 
-    # ---- Agentic loop -------------------------------------------------------
+    # Agentic loop
     for round_idx in range(MAX_TOOL_ROUNDS):
         api_kwargs: dict[str, Any] = {
             "model": settings.model_reasoning,
-            "max_tokens": 1024,
+            "max_tokens": 8192,
             "system": system,
             "messages": messages,
         }
@@ -185,6 +176,7 @@ async def run_chat(req: ChatRequest) -> ChatResponse:
             for block in tool_use_blocks:
                 tool_name = block.name
                 tool_input = dict(block.input)
+                tool_inputs_used.append(json.dumps(tool_input, default=str))
                 tool_use_id = block.id
 
                 log.info(
@@ -227,18 +219,23 @@ async def run_chat(req: ChatRequest) -> ChatResponse:
             "Please try asking a more specific question."
         )
 
-    # ---- Verification -------------------------------------------------------
+    # Verification
     flat_results = [r.get("result", r) for r in tool_results_collected]
-    verification = verify_numbers_in_response(text, flat_results)
+    verification = verify_numbers_in_response(
+        text,
+        flat_results,
+        tolerance=settings.number_match_tolerance,
+        context=[req.message, *(m.content for m in req.history), *tool_inputs_used],
+    )
 
     if not verification.ok:
         log.warning(
             "chat_chain.verification_failed",
             issues=verification.issues,
         )
-        # Don't block the response — surface the issue in the metadata
+        text = UNVERIFIED_ANSWER
 
-    # ---- Citations ----------------------------------------------------------
+    # Citations
     citations = build_citations(tool_results_collected)
 
     log.info(

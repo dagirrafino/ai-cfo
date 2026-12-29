@@ -1,48 +1,21 @@
-# AI Service
+# AI service
 
-LLM orchestration, chat chain, verification layer for AI CFO.
+Sends questions to the model, runs the ledger tools it asks for, and verifies the numbers in the answer. See [ARCHITECTURE.md](../../ARCHITECTURE.md) for the full flow.
 
-**The rule:** this service never computes numbers. It only narrates results returned by the ledger service's typed tool functions, and verifies each numeric token in the LLM output against those results before returning to the caller. See `ARCHITECTURE.md`.
-
-## Layout
-
-```
-app/
-  main.py            # FastAPI entry, lifespan
-  config.py          # env-driven config (model selection, tolerances)
-  auth.py            # internal API key dependency
-  logging_config.py  # structlog setup
-  ledger_client.py   # async HTTP client to the ledger service
-  routes/            # /internal/ai/chat, /digest, /insights
-  chains/            # Phase 2: chat_chain, digest_chain, insight_chain
-  prompts/           # system_prompt.md, digest_prompt.md, …
-  verification/      # number_verifier, citation_builder
-  memory/            # conversation_memory, business_context
-tests/
-```
-
-## Local dev
+## Run it
 
 ```bash
 uv venv
 source .venv/bin/activate
 uv pip install -e ".[dev]"
-cp ../../.env.local.example .env
+cp .env.example .env
 uvicorn app.main:app --reload --port 8002
 ```
 
-## Tests
+The ledger service has to be running as well.
+
+## Test it
 
 ```bash
 pytest
-```
-
-## Deploy (Phase 0b)
-
-```bash
-fly launch --no-deploy
-fly secrets set ANTHROPIC_API_KEY=...
-fly secrets set INTERNAL_API_KEY=...
-fly secrets set LEDGER_SERVICE_URL=https://ai-cfo-ledger.internal:8001
-fly deploy
 ```
