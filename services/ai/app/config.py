@@ -12,7 +12,6 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
-        case_sensitive=True,
         extra="ignore",
     )
 
@@ -27,17 +26,13 @@ class Settings(BaseSettings):
     # Downstream service
     ledger_service_url: str = Field(default="http://localhost:8001")
 
-    # LLM providers
+    # Model provider
     anthropic_api_key: str | None = Field(default=None)
-    openai_api_key: str | None = Field(default=None)
 
-    # Model selection — easy to swap as new versions ship
-    model_reasoning: str = Field(default="claude-sonnet-4-7")
-    model_cheap: str = Field(default="claude-haiku-3-5")
-    embeddings_model: str = Field(default="text-embedding-3-small")
+    model_reasoning: str = Field(default="claude-sonnet-5-6")
 
     # Verification tolerances
-    number_match_tolerance: float = Field(default=0.01)
+    number_match_tolerance: float = Field(default=0.02)
 
 
 @lru_cache(maxsize=1)

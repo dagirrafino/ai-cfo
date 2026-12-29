@@ -39,7 +39,6 @@ services:
       LEDGER_SERVICE_URL: http://ledger:8001
       INTERNAL_API_KEY: dev-internal-key
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     depends_on:
       ledger:
         condition: service_healthy

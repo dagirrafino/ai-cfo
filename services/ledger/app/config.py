@@ -18,7 +18,6 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
-        case_sensitive=True,
         extra="ignore",
     )
 
@@ -30,7 +29,7 @@ class Settings(BaseSettings):
     # Networking
     port: int = Field(default=8001)
 
-    # Database — Supabase Postgres
+    # Database - Supabase Postgres
     database_url: str = Field(
         default="postgresql://postgres:postgres@localhost:54322/postgres",
         description="Postgres connection string with the service-role-equivalent credentials.",
@@ -38,7 +37,7 @@ class Settings(BaseSettings):
     db_pool_min_size: int = Field(default=1)
     db_pool_max_size: int = Field(default=10)
 
-    # Internal auth — calls from the Next.js app are gated by this shared secret
+    # Internal auth - calls from the Next.js app are gated by this shared secret
     internal_api_key: str | None = Field(default=None)
 
     # Supabase service role (used for storage + admin operations)
