@@ -36,7 +36,7 @@ flowchart LR
 
 ## Status
 
-This is an MVP in progress, not a finished product.
+AI CFO is still in development, with no fixed timeline for the remaining features.
 
 **Built:** sign-in and workspaces, bank CSV import, dashboard, cash flow and P&L pages, chat with verified numbers.
 
