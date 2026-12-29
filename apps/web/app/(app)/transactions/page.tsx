@@ -83,10 +83,10 @@ export default async function TransactionsPage({
       <EmptyState
         icon={<Receipt className="h-8 w-8" />}
         title="No transactions yet"
-        description="Upload a CSV from Settings → Integrations to see transactions here."
+        description="Upload a CSV from Settings > Integrations to see transactions here."
         action={
           <Button asChild size="sm">
-            <Link href="/settings/integrations">Upload CSV →</Link>
+            <Link href="/settings/integrations">Upload CSV</Link>
           </Button>
         }
       />

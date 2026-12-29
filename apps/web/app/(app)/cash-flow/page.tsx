@@ -68,7 +68,7 @@ export default async function CashFlowPage() {
         description="Upload a bank CSV to see your monthly inflows and outflows."
         action={
           <Button asChild size="sm">
-            <Link href="/settings/integrations">Upload CSV →</Link>
+            <Link href="/settings/integrations">Upload CSV</Link>
           </Button>
         }
       />

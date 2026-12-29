@@ -82,7 +82,7 @@ export default async function OnboardingPage() {
             </div>
 
             <Button type="submit" className="mt-2">
-              Continue →
+              Continue
             </Button>
           </form>
         </CardContent>

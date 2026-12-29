@@ -72,7 +72,7 @@ export default async function PnLPage() {
         description="Upload a bank CSV to see your monthly revenue, expenses, and net income."
         action={
           <Button asChild size="sm">
-            <Link href="/settings/integrations">Upload CSV →</Link>
+            <Link href="/settings/integrations">Upload CSV</Link>
           </Button>
         }
       />

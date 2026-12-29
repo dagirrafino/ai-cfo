@@ -76,7 +76,7 @@ export default async function DashboardPage() {
         </div>
         {!hasData && (
           <Button asChild size="sm">
-            <Link href="/settings/integrations">Upload CSV →</Link>
+            <Link href="/settings/integrations">Upload CSV</Link>
           </Button>
         )}
       </div>
