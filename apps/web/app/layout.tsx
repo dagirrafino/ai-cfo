@@ -1,37 +1,42 @@
-import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
-import { ThemeProvider } from '@/components/shared/theme-provider';
-import { Toaster } from '@/components/ui/sonner';
+import type { Metadata, Viewport } from 'next';
+import { Figtree } from 'next/font/google';
+import { ThemeProvider } from 'next-themes';
 import './globals.css';
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-});
+const sans = Figtree({ subsets: ['latin', 'latin-ext'], variable: '--font-sans', display: 'swap' });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
-});
+const description =
+  'Runway, burn and profit from a bank statement, with answers to your questions. Calculated in your own browser.';
 
 export const metadata: Metadata = {
-  title: {
-    default: 'AI CFO',
-    template: '%s · AI CFO',
-  },
-  description:
-    'A financial assistant for solo founders. Ask about runway, burn and revenue, with every number checked against your data.',
+  metadataBase: new URL('https://ai-cfo-web-indol.vercel.app'),
+  title: { default: 'AI CFO: know how long your money lasts', template: '%s · AI CFO' },
+  description,
+  openGraph: { title: 'AI CFO', description, type: 'website' },
+  appleWebApp: { title: 'AI CFO', capable: true, statusBarStyle: 'default' },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f6f8f6' },
+    { media: '(prefers-color-scheme: dark)', color: '#0c1310' },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-background font-sans">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <html lang="en" suppressHydrationWarning className={sans.variable}>
+      <body className="min-h-dvh font-sans">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
           {children}
-          <Toaster />
         </ThemeProvider>
       </body>
     </html>
