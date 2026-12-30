@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'release/**']
   pull_request:
     branches: [main]
 
@@ -10,119 +10,42 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  # Web app: lint, typecheck, test
-  web:
-    name: Web (Next.js)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20.10.0'
-          cache: pnpm
-
-      - name: Install
-        run: pnpm install --frozen-lockfile
-
-      - name: Lint
-        run: pnpm --filter @ai-cfo/web lint
-
-      - name: Typecheck
-        run: pnpm --filter @ai-cfo/web typecheck
-
-      - name: Test
-        run: pnpm --filter @ai-cfo/web test
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy-anon-key
-          SUPABASE_SERVICE_ROLE_KEY: dummy-service-role-key
-
-      - name: Build
-        run: pnpm --filter @ai-cfo/web build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy-anon-key
-          SUPABASE_SERVICE_ROLE_KEY: dummy-service-role-key
-
-  # Shared types: typecheck only
-  shared-types:
-    name: Shared Types
+  checks:
+    name: Checks and unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20.10.0'
+          node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @ai-cfo/shared-types typecheck
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
 
-  # Ledger service: ruff + mypy + pytest
-  ledger:
-    name: Ledger (Python)
+  browser:
+    name: Browser tests
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: services/ledger
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.12'
-
-      - name: Install uv
-        run: |
-          curl -LsSf https://astral.sh/uv/install.sh | sh
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
-
-      - name: Install dependencies
-        run: |
-          uv venv
-          uv pip install -e ".[dev]"
-
-      - name: Lint (ruff)
-        run: uv run ruff check app tests
-
-      - name: Format check (ruff)
-        run: uv run ruff format --check app tests
-
-      - name: Type check (mypy)
-        run: uv run mypy app
-
-      - name: Tests (pytest)
-        run: uv run pytest --cov=app --cov-report=term-missing
-
-  # AI service: ruff + mypy + pytest
-  ai:
-    name: AI (Python)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: services/ai
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @ai-cfo/web exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
         with:
-          python-version: '3.12'
-      - name: Install uv
-        run: |
-          curl -LsSf https://astral.sh/uv/install.sh | sh
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
-      - name: Install dependencies
-        run: |
-          uv venv
-          uv pip install -e ".[dev]"
-      - name: Lint (ruff)
-        run: uv run ruff check app tests
-      - name: Format check (ruff)
-        run: uv run ruff format --check app tests
-      - name: Type check (mypy)
-        run: uv run mypy app
-      - name: Tests (pytest)
-        run: uv run pytest --cov=app --cov-report=term-missing
+          name: traces
+          path: apps/web/test-results
