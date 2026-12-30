@@ -1,18 +1,18 @@
 # Security
 
-## What is in place
+## How data is protected
 
-- Sign-in is handled by Supabase Auth.
-- Every table with workspace data has row-level security. The policies are in `infra/supabase/migrations/0007_rls_policies.sql`.
-- The service-role key bypasses those policies and is only used on the server.
-- The Python services accept calls only with a shared key (`INTERNAL_API_KEY`).
-- Secrets come from environment variables. The `.env` example files contain names only.
+- Transactions, balances and questions stay in the browser's IndexedDB. No server receives or stores them.
+- The content security policy only allows connections to the site itself and to `api.anthropic.com`. The browser tests fail if a page contacts any other host.
+- The Anthropic API key is optional. It is stored in the same browser, sent only to Anthropic, and left out of backups.
+- Backup files are validated before they are restored, and links inside them can only point to pages of the app.
+- Exported CSV cells that a spreadsheet could run as a formula are escaped.
 
-## Not in place yet
+## What to be aware of
 
-- Data export and account deletion in the app
-- Audit logging of sensitive actions
-- Rate limiting
+- Data in the browser is not encrypted by the app. Anyone who can use the browser profile can read it, including the API key.
+- Backup files are readable text. Keep them somewhere private.
+- With a language model connected, the results needed for an answer are sent to Anthropic. They can include transaction descriptions.
 
 ## Reporting a vulnerability
 

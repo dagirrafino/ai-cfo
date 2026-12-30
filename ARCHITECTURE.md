@@ -1,44 +1,43 @@
 # Architecture
 
-## The main rule
+AI CFO is a static Next.js site. All pages are built ahead of time, and everything that touches financial data runs in the browser.
 
-The model never computes numbers. It can only call typed functions in the ledger service, and every number in its answer is checked before the user sees it.
+```mermaid
+flowchart LR
+    CSV[Bank statement] --> Import[lib/import]
+    Import --> Store[(IndexedDB)]
+    Store --> Ledger[lib/finance]
+    Ledger --> Pages[Pages and charts]
+    Ledger --> Answers[lib/assistant]
+    Answers --> Pages
+    Answers -. only with your own key .-> API[Anthropic API]
+```
 
-## One chat question, step by step
+## Where things are
 
-1. The browser posts the question to `/api/chat` in the Next.js app.
-2. The route checks the session, stores the question and sends it with the last 20 messages to the AI service.
-3. The AI service gives the model the question and the list of ledger tools.
-4. The model asks for a tool. The AI service forwards the call to the ledger service, which reads the database and returns a structured result. This can repeat up to five times.
-5. The verifier extracts every number from the draft answer and looks for it in the tool results, with a 2% tolerance for rounding. Numbers the user mentioned are allowed too.
-6. If a number has no source, the draft is replaced with a message saying so. Otherwise the answer is returned with its citations.
+| Path in `apps/web`  | What it holds                                                               |
+| ------------------- | --------------------------------------------------------------------------- |
+| `lib/import`        | CSV parsing, and working out which column means what                        |
+| `lib/finance`       | Categories, balances, runway, recurring payments, insights and forecasts    |
+| `lib/assistant`     | Built-in answers, the functions for the language model and the number check |
+| `lib/store`         | IndexedDB and backup files                                                  |
+| `components/charts` | Line and bar charts in SVG                                                  |
+| `components/app`    | One file per page, plus navigation and the workspace store                  |
+| `app`               | Routes                                                                      |
+| `tests`, `e2e`      | Unit tests and browser tests                                                |
 
-## Services
+Nothing in `lib/finance`, `lib/import` or `lib/assistant` depends on React or the browser's storage, so all of it can be tested as plain functions.
 
-| Service | Stack | Responsibility |
-|---|---|---|
-| `apps/web` | Next.js | Pages, sessions, CSV upload, chat history |
-| `services/ledger` | FastAPI, asyncpg | CSV parsing, runway, burn, MRR, transaction search |
-| `services/ai` | FastAPI | Model calls and number verification |
-| Supabase | Postgres | Data, sign-in, row-level security |
-| Inngest | | Background work after a CSV import |
+## Decisions
 
-The two Python services are separate so that the code that calculates money has no dependency on the code that talks to a model.
+**No server.** Version 0.1 had a database, sign-in and two Python services. For one founder with one bank account that was a lot to run and a lot of trust to ask for. The calculations are light enough for a phone: 20,000 transactions load in under half a second on a laptop. The price is that data does not sync between devices. Backups cover that by hand.
 
-## Who can call what
+**Money is counted in whole cents.** Amounts are integers from the moment they are read, so sums are exact.
 
-| From | To | Check |
-|---|---|---|
-| Browser | Next.js | Supabase session cookie |
-| Next.js | Supabase | The user's own token, limited by row-level security |
-| Next.js | AI and ledger services | Shared key in the `X-Internal-Key` header |
-| AI service | Ledger service | The same shared key |
-| Inngest | Next.js | Signed requests |
+**One known balance.** The app stores the bank balance on one day and counts forwards and back from it. When a new statement has a balance too, the two are compared, which shows missing or double transactions.
 
-Row-level security is defined in `infra/supabase/migrations/0007_rls_policies.sql`. Policies use one helper, `is_workspace_member()`, and pending invites do not count as membership.
+**Averages use full months.** Runway is the balance divided by the average result of the last three complete months. A month that the statement covers only partly is shown, but left out of the average. With less than a full month of data the app scales up what there is and says so.
 
-## Known limits
+**The workspace is one record.** Each change reads the stored record, applies the change and writes it back in one transaction. Two open tabs therefore can't undo each other's work, and a change is saved completely or not at all.
 
-- Whole numbers below 3 are not verified, because phrases like "2 accounts" are too common.
-- The verifier checks that a number exists in the data, not that the sentence around it uses it correctly.
-- One currency per workspace.
+**Every number in a model's answer needs a source.** `lib/assistant/verify.ts` collects the numbers from the function results and accepts a figure only if it is a correct rounding of one of them. Small counts such as "3 months" pass. A correct number can still be described wrongly, which is why answers also link to the transactions.
