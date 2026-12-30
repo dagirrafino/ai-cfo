@@ -7,7 +7,9 @@ export const test = base.extend<{ watch: void }>({
       const problems: string[] = [];
       page.on('pageerror', (e) => problems.push(e.message));
       page.on('console', (m) => {
-        if (m.type() === 'error') problems.push(m.text());
+        // Safari reports a preload that was cancelled by leaving the page.
+        const isCancelled = m.text().startsWith('Failed to fetch RSC payload');
+        if (m.type() === 'error' && !isCancelled) problems.push(m.text());
       });
       page.on('request', (r) => {
         const url = new URL(r.url());
