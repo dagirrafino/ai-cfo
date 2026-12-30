@@ -20,6 +20,10 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { viewport: { width: 1360, height: 900 } } },
     { name: 'phone', use: { ...devices['Pixel 7'], channel } },
+    // Safari's engine, which has to be installed first.
+    ...(process.env.CI
+      ? [{ name: 'iphone', use: { ...devices['iPhone 15'], channel: undefined } }]
+      : []),
   ],
   webServer: {
     command: `pnpm exec next start -p ${port}`,

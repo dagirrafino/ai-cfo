@@ -314,7 +314,8 @@ test('search opens pages and asks questions', async ({ page }) => {
   await expect(page.getByText(/brings in the most/)).toBeVisible();
 });
 
-test('the weekly brief can be copied', async ({ page, context }) => {
+test('the weekly brief can be copied', async ({ page, context, browserName }) => {
+  test.skip(browserName === 'webkit', 'The clipboard cannot be read back here');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openExample(page);
   await page.goto('/brief');
